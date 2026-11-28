@@ -102,7 +102,7 @@ AiPlayerbot.RandomBotAccountCount = 0
 # Example: 1000 bots, 11 characters per account: 0 gives 91 accounts (1001 characters), 20 gives 110 (1210).
 # The number of bots that log in is still MaxRandomBots. Accounts already assigned are never taken back.
 # Default: 0
-AiPlayerbot.RandomBotAccountSlackPct = 0
+AiPlayerbot.RandomBotAccountSlackPct = 20
 
 # Randombot count
 AiPlayerbot.MinRandomBots = 50
@@ -729,12 +729,32 @@ AiPlayerbot.ArenaAnyLevel.LevelWindow = 2
 # Enable/Disable periodic online - offline of randombots to mimic the real-world scenario where not all players are online simultaneously
 # When enabled, randombots are randomly selected to go online or offline periodically from a larger set
 # Default: 0 (disabled, the set of online bots remains fixed)
-AiPlayerbot.EnablePeriodicOnlineOffline = 0
+AiPlayerbot.EnablePeriodicOnlineOffline = 1
 
 # Defines the ratio between the total number of randombots (including offline ones) and the number of randombots currently online (MaxRandomBots)
 # This setting must greater than 1.0 and only applies when EnablePeriodicOnlineOffline
+# With RandomBotLogoutCooldownMin/MaxTime around Min/MaxRandomBotInWorldTime, a character is offline about as long as it
+# is online, so the pool must hold at least twice the bots that are online: keep this at 2.0 or higher.
 # Default: 2.0 (total number of bots is twice the number of MaxRandomBots)
-AiPlayerbot.PeriodicOnlineOfflineRatio = 2.0
+AiPlayerbot.PeriodicOnlineOfflineRatio = 2.5
+
+# Minimum and maximum seconds a randombot stays out of the pool after it logs out, so the same character does not come
+# straight back and the /who population keeps changing. Set to match Min/MaxRandomBotInWorldTime (10-14 hours below):
+# a character is then online about half the time, and each 12 hour stretch brings a different set of characters.
+# Pool sizing: the ratio above must cover online + cooldown time, so 2.0 is the floor and 2.5 leaves 25% headroom.
+# 0 (0) disables the cooldown and the character is eligible again as soon as it logs out.
+# Default: 0 / 0 (disabled)
+AiPlayerbot.RandomBotLogoutCooldownMinTime = 36000
+AiPlayerbot.RandomBotLogoutCooldownMaxTime = 50400
+
+# Population curve: 24 comma separated percentages, one per hour of the local server day (00:00 first), applied to the
+# bot count rolled between MinRandomBots and MaxRandomBots. Off-peak hours run fewer bots (less CPU, less memory, fewer
+# maps loaded), prime time keeps the full count, like a real realm. 0 logs in no bots that hour. The curve only stops
+# new logins; bots already online leave on their own Min/MaxRandomBotInWorldTime, in a group they never do.
+# Leave empty to disable; a list that is not exactly 24 values is logged and ignored.
+# Example: 40,30,25,25,30,40,55,70,80,85,90,95,95,90,85,85,90,95,100,100,95,85,70,55
+# The value below is that example; set it back to empty to disable the curve.
+AiPlayerbot.PopulationCurve = 40,30,25,25,30,40,55,70,80,85,90,95,95,90,85,85,90,95,100,100,95,85,70,55
 
 # Percentage ratio of Alliance and Horde randombots
 AiPlayerbot.RandomBotAllianceRatio = 50
@@ -2273,15 +2293,17 @@ AiPlayerbot.FastReactInBG = 1
 
 # All In seconds
 AiPlayerbot.RandomBotUpdateInterval = 20
-AiPlayerbot.RandomBotCountChangeMinInterval = 1800
-AiPlayerbot.RandomBotCountChangeMaxInterval = 7200
+AiPlayerbot.RandomBotCountChangeMinInterval = 43200
+AiPlayerbot.RandomBotCountChangeMaxInterval = 43200
 # Minimum and maximum seconds a randombot will stay online before logging out
+# Set to 10-14 hours here, so a bot logs in, plays about half a day and logs out (a ~12 hour session, random per bot).
 # Defaults: 600 (min), 28800 (max)
-AiPlayerbot.MinRandomBotInWorldTime = 600
-AiPlayerbot.MaxRandomBotInWorldTime = 28800
+AiPlayerbot.MinRandomBotInWorldTime = 36000
+AiPlayerbot.MaxRandomBotInWorldTime = 50400
 AiPlayerbot.MinRandomBotRandomizeTime = 7200
 AiPlayerbot.MaxRandomBotRandomizeTime = 1209600
-AiPlayerbot.RandomBotsPerInterval = 60
+# Random bots per tick: lower = gentler login ramp (blocking DB load of each character, AI init), slower to fill up.
+AiPlayerbot.RandomBotsPerInterval = 20
 AiPlayerbot.MinRandomBotReviveTime = 60
 AiPlayerbot.MaxRandomBotReviveTime = 300
 AiPlayerbot.MinRandomBotTeleportInterval = 3600

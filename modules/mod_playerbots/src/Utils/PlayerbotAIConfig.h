@@ -134,6 +134,12 @@ public:
     uint32 permanentlyInWorldTime;
     bool enablePeriodicOnlineOffline;
     float periodicOnlineOfflineRatio;
+    // Beyond AC: seconds a random bot stays out of the pool after it logs out, so the same character is not picked
+    // again immediately (RandomPlayerbotMgr::ProcessBot). Both 0 disables the cooldown.
+    uint32 randomBotLogoutCooldownMinTime, randomBotLogoutCooldownMaxTime;
+    // Beyond AC: 24 integer percentages, one per local hour 0-23, scaling the rolled bot count
+    // (RandomPlayerbotMgr::ApplyPopulationCurve). Empty = disabled.
+    std::vector<uint32> populationCurve;
     uint32 randomBotAllianceRatio, randomBotHordeRatio;
     bool disableDeathKnightLogin;
     float randomChangeMultiplier;

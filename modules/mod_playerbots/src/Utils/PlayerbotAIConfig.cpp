@@ -71,6 +71,28 @@ void LoadListString(std::string const value, T& list)
     }
 }
 
+// Beyond AC: AiPlayerbot.PopulationCurve is 24 comma separated integer percentages, one per local hour 0-23. Any other
+// length is dropped (leaving the curve disabled) rather than guessed at, so a typo cannot silently zero the bots.
+void LoadPopulationCurve(std::string const value, std::vector<uint32>& curve)
+{
+    curve.clear();
+    if (value.empty())
+        return;
+
+    std::vector<uint32> values;
+    LoadList<std::vector<uint32>>(value, values);
+    if (values.size() != 24)
+    {
+        TC_LOG_ERROR("playerbots",
+            "AiPlayerbot.PopulationCurve needs 24 comma separated percentages (one per hour), got %u. Ignoring it.",
+            uint32(values.size()));
+        return;
+    }
+
+    for (uint32 percent : values)
+        curve.push_back(std::min<uint32>(percent, 100));
+}
+
 bool PlayerbotAIConfig::Initialize()
 {
     TC_LOG_INFO("server.loading", "Initializing AI Playerbots");
@@ -184,6 +206,13 @@ bool PlayerbotAIConfig::Initialize()
     // enforce it); anything below 1 would divide by zero or log in more accounts than exist.
     if (periodicOnlineOfflineRatio < 1.0f)
         periodicOnlineOfflineRatio = 1.0f;
+    // Beyond AC: logout cooldown + population curve (see playerbots.conf.dist). The cooldown is a pair, so a max below
+    // the min would make urand() assert; clamp it instead.
+    randomBotLogoutCooldownMinTime = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotLogoutCooldownMinTime", 0);
+    randomBotLogoutCooldownMaxTime = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotLogoutCooldownMaxTime", 0);
+    if (randomBotLogoutCooldownMaxTime < randomBotLogoutCooldownMinTime)
+        randomBotLogoutCooldownMaxTime = randomBotLogoutCooldownMinTime;
+    LoadPopulationCurve(sConfigMgr->GetStringDefault("AiPlayerbot.PopulationCurve", ""), populationCurve);
     randomBotUpdateInterval = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotUpdateInterval", 20);
     randomBotCountChangeMinInterval =
         sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotCountChangeMinInterval", 30 * MINUTE);

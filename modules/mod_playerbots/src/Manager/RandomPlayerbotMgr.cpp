@@ -106,6 +106,26 @@ uint32 RandomBotReviveTime()
 
 // #947: defined next to CAPITAL_ZONES below.
 uint32 CapitalZoneIdOf(Player* bot);
+
+// Beyond AC: AiPlayerbot.PopulationCurve scales how many random bots may be online by the hour of the local server day,
+// so off-peak hours run (and cost) fewer bots while prime time keeps the full count, like a real realm. The list holds
+// 24 integer percentages, hour 0 first (PlayerbotAIConfig::LoadPopulationCurve drops a malformed one, leaving it empty).
+uint32 ApplyPopulationCurve(uint32 botCount, std::vector<uint32> const& curve)
+{
+    if (curve.size() != 24 || !botCount)
+        return botCount;
+
+    time_t now = time(nullptr);
+    tm* localTime = std::localtime(&now);
+    if (!localTime)
+        return botCount;
+
+    uint32 const percent = curve[size_t(localTime->tm_hour)];
+    if (percent >= 100)
+        return botCount;
+
+    return (botCount * percent + 50) / 100;
+}
 }  // namespace
 
 // strategy/RPG/NewRpgRoamTransport.cpp (#954): a young roam trip holds off the periodic refresh teleport.
@@ -166,6 +186,11 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 elapsed, bool /*minimal*/)
             (std::rand() % (sPlayerbotAIConfig->randomBotCountChangeMaxInterval - sPlayerbotAIConfig->randomBotCountChangeMinInterval + 1));
         SetEventValue(0, "bot_count", maxAllowedBotCount, randomInterval);
     }
+
+    // Beyond AC: the population curve scales every use of the bot count below, so off-peak hours log in (and keep) fewer
+    // bots. The stored "bot_count" keeps the un-scaled roll, so editing the curve needs no new roll, and bots over the
+    // scaled count are left to their own "add" timer rather than logged out mid-group.
+    maxAllowedBotCount = ApplyPopulationCurve(maxAllowedBotCount, sPlayerbotAIConfig->populationCurve);
 
     // Refresh the battleground queue snapshot bots consult before queueing (issue #33).
     if (sPlayerbotAIConfig->randomBotJoinBG)
@@ -360,9 +385,13 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
             allowedAllianceCount++;
         }
 
-        // Determine which accounts to use based on EnablePeriodicOnlineOffline
+        // Determine which accounts to use based on EnablePeriodicOnlineOffline.
+        // Beyond AC: with the logout cooldown on, rotation happens per character (ProcessBot keeps a logged-out
+        // character out of the pool for Min..MaxLogoutCooldownTime), so every account stays eligible. Restricting the
+        // accounts as below would cap the pool at 1/ratio of the characters, which with a cooldown of about the online
+        // time is not enough to reach the bot count.
         std::vector<uint32> accountsToUse;
-        if (sPlayerbotAIConfig->enablePeriodicOnlineOffline)
+        if (sPlayerbotAIConfig->enablePeriodicOnlineOffline && !sPlayerbotAIConfig->randomBotLogoutCooldownMaxTime)
         {
             // Calculate how many accounts can be used
             // With enablePeriodicOnlineOffline, don't use all of the accounts right away. Fraction results are rounded up
@@ -561,6 +590,12 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
                 TC_LOG_INFO("playerbots", "Bot #%u: log out", bot);
 
             SetEventValue(bot, "add", 0, 0);
+            // Beyond AC: keep the character out of the pool for a while (AiPlayerbot.RandomBotLogoutCooldownMin/MaxTime)
+            // so it does not come straight back and the /who population keeps rotating. AddRandomBots' tryLoginBot
+            // already skips any character whose "logout" event is still valid.
+            if (sPlayerbotAIConfig->randomBotLogoutCooldownMaxTime)
+                SetEventValue(bot, "logout", 1, urand(sPlayerbotAIConfig->randomBotLogoutCooldownMinTime,
+                                                      sPlayerbotAIConfig->randomBotLogoutCooldownMaxTime));
             _currentBots.erase(std::remove(_currentBots.begin(), _currentBots.end(), bot), _currentBots.end());
 
             if (player)

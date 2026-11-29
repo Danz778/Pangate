@@ -2200,7 +2200,7 @@ void AddCustomScripts()
     AddSC_wow_token();
     AddSC_battle_pay_items();
 	//AddSC_custom_reward();
-	//AddSC_boost_profession();
+	AddSC_Boost_Profession();
 	//AddSC_custom_items();
 	AddSC_solocraft_system();
 	AddSC_Custom_World_Chat();

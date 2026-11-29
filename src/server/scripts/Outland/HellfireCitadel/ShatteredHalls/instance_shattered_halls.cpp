@@ -35,7 +35,7 @@ class instance_shattered_halls : public InstanceMapScript
     public:
         instance_shattered_halls() : InstanceMapScript("instance_shattered_halls", 540) { }
 
-        InstanceScript* GetInstanceScript(Map* map) const override
+        InstanceScript* GetInstanceScript(InstanceMap* map) const override
         {
             return new instance_shattered_halls_InstanceMapScript(map);
         }

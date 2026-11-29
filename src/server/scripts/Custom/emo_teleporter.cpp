@@ -48,7 +48,7 @@ enum eMenu : uint32
     MENU_SERVICES           = 300,
     MENU_SERVICES_BUFFS     = 301,
     MENU_SERVICES_CONSUMABLES = 302,
-};};
+};
 
 static constexpr uint8 ICON_TELE    = 2; // faction crest, used for teleports
 static constexpr uint8 ICON_MENU    = 3; // plain menu entry
@@ -451,22 +451,22 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
 
     if (pPlayer->IsInCombat())
     {
-        pPlayer->GetSession()->SendAreaTriggerMessage(ERROR_COMBAT);
+        pPlayer->GetSession()->SendNotification("%s", ERROR_COMBAT);
         return;
     }
 
     if (action == SVC_REPAIR)
     {
         if (pPlayer->DurabilityRepairAll(true, 1.0f, false))
-            pPlayer->GetSession()->SendAreaTriggerMessage("Repaired all items.");
+            pPlayer->GetSession()->SendNotification("Repaired all items.");
         else
-            pPlayer->GetSession()->SendAreaTriggerMessage("Nothing to repair, or not enough gold.");
+            pPlayer->GetSession()->SendNotification("Nothing to repair, or not enough gold.");
         return;
     }
 
     if (!pPlayer->HasEnoughMoney(static_cast<uint64>(pandariq[i].cost)))
     {
-        pPlayer->GetSession()->SendAreaTriggerMessage(ERROR_NO_GOLD);
+        pPlayer->GetSession()->SendNotification("%s", ERROR_NO_GOLD);
         return;
     }
     pPlayer->ModifyMoney(-static_cast<int64>(pandariq[i].cost));
@@ -545,14 +545,14 @@ class npc_world_teleporter : public CreatureScript
             }
             if (pPlayer->IsInCombat())
             {
-                pPlayer->GetSession()->SendAreaTriggerMessage(ERROR_COMBAT);
+                pPlayer->GetSession()->SendNotification("%s", ERROR_COMBAT);
                 Custom_GetMenu(pPlayer, pCreature, pandariq[uiAction].menu_id);
                 return true;
             }
             uint32 cost = Custom_LeafCost(uiAction);
             if (!pPlayer->HasEnoughMoney(static_cast<uint64>(cost)))
             {
-                pPlayer->GetSession()->SendAreaTriggerMessage(ERROR_NO_GOLD);
+                pPlayer->GetSession()->SendNotification("%s", ERROR_NO_GOLD);
                 pPlayer->CLOSE_GOSSIP_MENU();
                 return true;
             }

@@ -5,7 +5,7 @@
 
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 190000 AND `source_type` = 0;
 
-DELETE FROM `creature` WHERE `id1` = 190000;
+DELETE FROM `creature` WHERE `id` = 190000;
 DELETE FROM `creature_template_addon` WHERE `entry` = 190000;
 DELETE FROM `creature_template_model` WHERE `CreatureID` = 190000;
 DELETE FROM `creature_template` WHERE `entry` = 190000;

@@ -229,6 +229,9 @@ private:
     std::vector<Player*> _players;
     uint32 _processTicks;
     uint32 _playersLevel;
+    // Beyond AC: one-time spread of the persisted "add" timers at boot, so a herd of bots logged in together
+    // does not stay online for a full session before any of them rotates.
+    bool _bootStaggered = false;
 
     // -- lists
     std::map<uint32, std::map<std::string, CachedEvent>> _eventCache;

@@ -214,6 +214,20 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 elapsed, bool /*minimal*/)
     }
 
     GetBots();
+    // Beyond AC: once per start, spread the persisted "add" timers of the bots that were already online so a herd
+    // logged in together does not stay static for a full session. Runs only on the first tick, after GetBots().
+    if (!_bootStaggered)
+    {
+        _bootStaggered = true;
+        if (!_currentBots.empty())
+        {
+            uint32 const minTime = sPlayerbotAIConfig->randomBotFirstLoginMinTime;
+            uint32 const maxTime = std::max(minTime, sPlayerbotAIConfig->randomBotFirstLoginMaxTime);
+            for (uint32 bot : _currentBots)
+                SetEventValue(bot, "add", 1, urand(minTime, maxTime));
+            TC_LOG_INFO("playerbots", "Staggered %u persisted random-bot sessions to %u-%u s.", uint32(_currentBots.size()), minTime, maxTime);
+        }
+    }
     std::vector<uint32> availableBots = _currentBots;
     uint32 availableBotCount = _currentBots.size();
     uint32 onlineBotCount = playerBots.size();

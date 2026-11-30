@@ -102,6 +102,7 @@ public:
 
     uint32 GetCooldownDelay(uint32 spellId, uint32 itemId = 0) const;
     TimeValue GetChargeCooldown(uint32 spellId);
+    uint8 GetChargesAvailable(uint32 spellId) const;
 
     bool IsProcReady(uint32 spellId) const
     {

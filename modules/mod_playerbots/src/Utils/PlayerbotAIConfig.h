@@ -140,6 +140,9 @@ public:
     // Beyond AC: 24 integer percentages, one per local hour 0-23, scaling the rolled bot count
     // (RandomPlayerbotMgr::ApplyPopulationCurve). Empty = disabled.
     std::vector<uint32> populationCurve;
+    // Beyond AC: once per server start, spread the persisted "add" timers of the bots that were online so they do
+    // not all log out at once (RandomPlayerbotMgr::StaggerBootLogins). Min/Max seconds from boot.
+    uint32 randomBotFirstLoginMinTime, randomBotFirstLoginMaxTime;
     uint32 randomBotAllianceRatio, randomBotHordeRatio;
     bool disableDeathKnightLogin;
     float randomChangeMultiplier;

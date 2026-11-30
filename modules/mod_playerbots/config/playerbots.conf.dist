@@ -738,13 +738,12 @@ AiPlayerbot.EnablePeriodicOnlineOffline = 1
 AiPlayerbot.PeriodicOnlineOfflineRatio = 2.5
 
 # Minimum and maximum seconds a randombot stays out of the pool after it logs out, so the same character does not come
-# straight back and the /who population keeps changing. Set to match Min/MaxRandomBotInWorldTime (10-14 hours below):
-# a character is then online about half the time, and each 12 hour stretch brings a different set of characters.
-# Pool sizing: the ratio above must cover online + cooldown time, so 2.0 is the floor and 2.5 leaves 25% headroom.
-# 0 (0) disables the cooldown and the character is eligible again as soon as it logs out.
+# straight back and the /who population keeps changing. 6-10 hours here is a bit longer than the online session, so a
+# character is online roughly half the time and the pool from PeriodicOnlineOfflineRatio (2.5) is enough to keep the
+# target count filled. 0 (0) disables the cooldown and the character is eligible again as soon as it logs out.
 # Default: 0 / 0 (disabled)
-AiPlayerbot.RandomBotLogoutCooldownMinTime = 36000
-AiPlayerbot.RandomBotLogoutCooldownMaxTime = 50400
+AiPlayerbot.RandomBotLogoutCooldownMinTime = 21600
+AiPlayerbot.RandomBotLogoutCooldownMaxTime = 36000
 
 # Population curve: 24 comma separated percentages, one per hour of the local server day (00:00 first), applied to the
 # bot count rolled between MinRandomBots and MaxRandomBots. Off-peak hours run fewer bots (less CPU, less memory, fewer
@@ -754,6 +753,13 @@ AiPlayerbot.RandomBotLogoutCooldownMaxTime = 50400
 # Example: 40,30,25,25,30,40,55,70,80,85,90,95,95,90,85,85,90,95,100,100,95,85,70,55
 # The value below is that example; set it back to empty to disable the curve.
 AiPlayerbot.PopulationCurve = 40,30,25,25,30,40,55,70,80,85,90,95,95,90,85,85,90,95,100,100,95,85,70,55
+
+# Boot stagger: once per server start, the persisted "add" timers of all bots already online are re-spread over
+# FirstLoginMin..FirstLoginMax, so a herd logged in together does not stay static for a whole session before any
+# of them rotates. 0 (0) keeps the original timers.
+# Default: 900 / 28800 (15 minutes / 8 hours)
+AiPlayerbot.RandomBotFirstLoginMinTime = 900
+AiPlayerbot.RandomBotFirstLoginMaxTime = 28800
 
 # Percentage ratio of Alliance and Horde randombots
 AiPlayerbot.RandomBotAllianceRatio = 50
@@ -2294,11 +2300,12 @@ AiPlayerbot.FastReactInBG = 1
 AiPlayerbot.RandomBotUpdateInterval = 20
 AiPlayerbot.RandomBotCountChangeMinInterval = 43200
 AiPlayerbot.RandomBotCountChangeMaxInterval = 43200
-# Minimum and maximum seconds a randombot will stay online before logging out
-# Set to 10-14 hours here, so a bot logs in, plays about half a day and logs out (a ~12 hour session, random per bot).
+# Minimum and maximum seconds a randombot will stay online before logging out. 4-8 hours reads like a real player's
+# session and keeps the population curve visible (lag is one session, not twelve hours); longer sessions mean fewer
+# logins and less DB churn, shorter sessions mean more variety.
 # Defaults: 600 (min), 28800 (max)
-AiPlayerbot.MinRandomBotInWorldTime = 36000
-AiPlayerbot.MaxRandomBotInWorldTime = 50400
+AiPlayerbot.MinRandomBotInWorldTime = 14400
+AiPlayerbot.MaxRandomBotInWorldTime = 28800
 AiPlayerbot.MinRandomBotRandomizeTime = 7200
 AiPlayerbot.MaxRandomBotRandomizeTime = 1209600
 # Random bots per tick: lower = gentler login ramp (blocking DB load of each character, AI init), slower to fill up.

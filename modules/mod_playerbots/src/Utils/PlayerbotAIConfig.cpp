@@ -213,6 +213,11 @@ bool PlayerbotAIConfig::Initialize()
     if (randomBotLogoutCooldownMaxTime < randomBotLogoutCooldownMinTime)
         randomBotLogoutCooldownMaxTime = randomBotLogoutCooldownMinTime;
     LoadPopulationCurve(sConfigMgr->GetStringDefault("AiPlayerbot.PopulationCurve", ""), populationCurve);
+    // Beyond AC: boot stagger of persisted "add" timers (RandomPlayerbotMgr::StaggerBootLogins).
+    randomBotFirstLoginMinTime = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotFirstLoginMinTime", 15 * MINUTE);
+    randomBotFirstLoginMaxTime = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotFirstLoginMaxTime", 8 * HOUR);
+    if (randomBotFirstLoginMaxTime < randomBotFirstLoginMinTime)
+        randomBotFirstLoginMaxTime = randomBotFirstLoginMinTime;
     randomBotUpdateInterval = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotUpdateInterval", 20);
     randomBotCountChangeMinInterval =
         sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotCountChangeMinInterval", 30 * MINUTE);

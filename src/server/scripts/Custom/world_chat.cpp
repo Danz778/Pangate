@@ -4,6 +4,8 @@
 #include "Chat.h"
 #include "World.h"
 
+#include <sstream>
+
 // Configuration constants
 enum WorldChatConfig
 {
@@ -36,13 +38,16 @@ public:
             return;
         }
 
-        // Extract the actual message content after the trigger command
-        std::string actualMsg = msg.substr(7); 
-        if (actualMsg.empty() || actualMsg.find_first_not_of(' ') == std::string::npos)
+        // Extract the actual message content after the trigger command and trim surrounding spaces
+        std::string actualMsg = msg.substr(7);
+        size_t first = actualMsg.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos)
         {
             msg.clear();
             return;
         }
+        size_t last = actualMsg.find_last_not_of(" \t\r\n");
+        actualMsg = actualMsg.substr(first, last - first + 1);
 
         // Get Player details for styling
         std::string name = player->GetName();
@@ -56,14 +61,14 @@ public:
             case CLASS_PALADIN:     classColor = "fff58cba"; break;
             case CLASS_HUNTER:      classColor = "ffabd473"; break;
             case CLASS_ROGUE:       classColor = "fffff569"; break;
-            case CLASS_PRIEST:      classColor = "fffffffff"; break;
+            case CLASS_PRIEST:      classColor = "ffffffff"; break;
             case CLASS_DEATH_KNIGHT:classColor = "ffc41f3b"; break;
             case CLASS_SHAMAN:      classColor = "ff0070de"; break;
             case CLASS_MAGE:        classColor = "ff3fc7eb"; break;
             case CLASS_WARLOCK:     classColor = "ff8787ed"; break;
             case CLASS_DRUID:       classColor = "ffff7d0a"; break;
             case CLASS_MONK:        classColor = "ff00ff96"; break; // MoP Class
-            default:                classColor = "fffffffff"; break;
+            default:                classColor = "ffffffff"; break;
         }
 
         // Construct the global broadcast string using MoP Hypertext colors

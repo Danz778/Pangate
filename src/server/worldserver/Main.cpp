@@ -81,8 +81,8 @@ namespace fs = boost::filesystem;
 #include <optional>
 #include <timeapi.h>
 char serviceName[] = "worldserver";
-char serviceLongName[] = "SkyFire world service";
-char serviceDescription[] = "SkyFire World of Warcraft emulator world service";
+char serviceLongName[] = "XIANGATE world service";
+char serviceDescription[] = "XIANGATE World of Warcraft emulator world service";
 /*
  * -1 - not in service mode
  *  0 - stopped

@@ -91,7 +91,7 @@ struct npc_burning_steppes_war_reaver : public customCreatureAI
     void JustEngagedWith(Unit* /*who*/) override
     {
         events.ScheduleEvent(EVENT_UPPERCUTE, 5.5 * IN_MILLISECONDS);
-        events.ScheduleEvent(SPELL_FLAME_BLAST, 8 * IN_MILLISECONDS);
+        events.ScheduleEvent(EVENT_FLAME_BLAST, 8 * IN_MILLISECONDS);
     }
 
     void JustDied(Unit* /*killer*/) override

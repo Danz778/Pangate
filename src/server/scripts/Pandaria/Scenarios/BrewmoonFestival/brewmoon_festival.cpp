@@ -420,7 +420,7 @@ class npc_disturbed_saurok : public CreatureScript
                         if (Unit* vict = me->GetVictim())
                             me->CastSpell(vict, SPELL_GASH, false);
 
-                        events.ScheduleEvent(SPELL_GASH, urand(4 * IN_MILLISECONDS, 4.5 * IN_MILLISECONDS));
+                        events.ScheduleEvent(EVENT_GASH, urand(4 * IN_MILLISECONDS, 4.5 * IN_MILLISECONDS));
                     }
                     break;
                 }

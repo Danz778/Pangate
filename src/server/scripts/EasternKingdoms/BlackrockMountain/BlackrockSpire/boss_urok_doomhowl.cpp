@@ -57,8 +57,8 @@ public:
         void JustEngagedWith(Unit* /*who*/) override
         {
             _JustEngagedWith();
-            events.ScheduleEvent(SPELL_REND, urand(17000,20000));
-            events.ScheduleEvent(SPELL_STRIKE, urand(10000,12000));
+            events.ScheduleEvent(EVENT_REND, urand(17000,20000));
+            events.ScheduleEvent(EVENT_STRIKE, urand(10000,12000));
             Talk(SAY_AGGRO);
         }
 
@@ -81,13 +81,13 @@ public:
             {
                 switch (eventId)
                 {
-                    case SPELL_REND:
+                    case EVENT_REND:
                         DoCastVictim(SPELL_REND);
-                        events.ScheduleEvent(SPELL_REND, urand(8000,10000));
+                        events.ScheduleEvent(EVENT_REND, urand(8000,10000));
                         break;
-                    case SPELL_STRIKE:
+                    case EVENT_STRIKE:
                         DoCastVictim(SPELL_STRIKE);
-                        events.ScheduleEvent(SPELL_STRIKE, urand(8000,10000));
+                        events.ScheduleEvent(EVENT_STRIKE, urand(8000,10000));
                         break;
                     default:
                         break;

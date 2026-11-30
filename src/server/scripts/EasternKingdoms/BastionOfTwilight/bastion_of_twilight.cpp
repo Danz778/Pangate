@@ -567,7 +567,7 @@ class npc_twilight_shadow_knight : public CreatureScript
                             if (Unit* vict = me->GetVictim())
                                 DoCast(vict, SPELL_DEVASTATE);
 
-                            events.ScheduleEvent(SPELL_DEVASTATE, 7 * IN_MILLISECONDS);
+                            events.ScheduleEvent(EVENT_DEVASTATE, 7 * IN_MILLISECONDS);
                             break;
                         case EVENT_DISMANTLE:
                             if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, 150.0f, true))
@@ -807,7 +807,7 @@ class npc_twilight_phase_twister : public CreatureScript
                         if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, 150.0f, true))
                             DoCast(target, SPELL_TWIST_PHASE);
 
-                        events.ScheduleEvent(SPELL_TWIST_PHASE, urand(6.5 * IN_MILLISECONDS, 27 * IN_MILLISECONDS));
+                        events.ScheduleEvent(EVENT_PHASE_TWIST, urand(6.5 * IN_MILLISECONDS, 27 * IN_MILLISECONDS));
                     }
                     break;
                 }

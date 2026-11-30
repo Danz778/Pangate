@@ -3,30 +3,6 @@
 MoP 5.4.8 (build 18414) C++ server core (worldserver/authserver) with the playerbots module. Not a
 Node/Python project; there is no npm, pip, or lint/format tooling in the repo.
 
-## Build
-
-- Out-of-source only: CMake aborts on in-source builds (`CMAKE_DISABLE_IN_SOURCE_BUILD`).
-- Linux, from the repo root:
-  ```
-  mkdir bin && cd bin
-  cmake ../ -DTOOLS=1 -DELUNA=0 -DCMAKE_INSTALL_PREFIX=check_install
-  make -j$(nproc) && make install
-  ./check_install/bin/worldserver --version   # CI smoke check; also authserver --version
-  ```
-  Use `-DTOOLS=0` for a faster local build when the extractors are not needed (CI builds with `1`).
-- Windows CI: `mkdir build && cd build && cmake .. -DTOOLS=ON -DELUNA=0 -A x64`, then
-  `cmake --build . --config RelWithDebInfo`. Binaries land in `build/bin/RelWithDebInfo/`.
-  `CMakeSettings.json` (VS 2019 generator) is the local Visual Studio config.
-- `ELUNA` defaults to 1 in `cmake/options.cmake`; CI always passes `-DELUNA=0`. Match CI unless you need Eluna.
-- Options that matter (`cmake/options.cmake`): `TOOLS` (map/vmap/mmap extractors, default 0),
-  `PLAYERBOTS` (default 1), `SCRIPTS` (1), `SERVERS` (1), `UPDATER` (0), `WITH_WARNINGS`, `WITH_COREDEBUG`,
-  `NOPCH` (hidden; disables precompiled headers).
-- Toolchain: C++20 (`CMAKE_CXX_STANDARD 20`, no extensions). Linux CI uses GCC 13 and Clang 15 (the Clang
-  job's `--version` check is commented out); Windows CI uses VS 2022, Boost 1.87 and OpenSSL 3.1.1. There is
-  also a macOS arm64 build. `linux-x86_64.yml` adds `-DBUILD_DEPLOY=0` and `-fno-strict-aliasing`.
-  The README lists MySQL 5.7 / 8.0-8.1 and CMake >= 3.27.2 (`CMakeLists.txt` itself requires 3.16).
-- No automated test suite runs in CI. Verification = a clean build plus `--version` on both binaries.
-  Behavioral testing of bots uses `contrib/headless-client/headless.py` against a running server; see its README.
 
 ## Repo layout
 
@@ -77,9 +53,8 @@ Node/Python project; there is no npm, pip, or lint/format tooling in the repo.
   involves a bundled library.
 - Keep explanations short, show targeted diffs, and do not paste back unchanged files.
 
-## Before you finish
+## Output (max 8 lines)
 
-- Build with the CI flags for the platform you changed (`-DTOOLS=1 -DELUNA=0`), and run `--version` on both binaries.
-- For SQL changes, check that the file applies to a clean DB and re-applies cleanly; the upstream sync
-  gate re-runs new update files twice to enforce idempotence.
-- Follow `doc/code_standards.md`. Check for trailing whitespace and CRLF before committing.
+1. Files and functions changed
+2. Short diff
+3. Risks / what to test after my build

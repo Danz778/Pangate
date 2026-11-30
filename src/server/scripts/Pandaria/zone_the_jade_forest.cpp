@@ -1495,7 +1495,7 @@ class npc_big_bao : public CreatureScript
                         case EVENT_WAR_STOMP:
                             if (Unit* target = SelectTarget(SELECT_TARGET_TOPAGGRO))
                                 me->CastSpell(target, SPELL_FIRE_ALE, false);
-                            events.ScheduleEvent(SPELL_WAR_STOMP,      10000);
+                            events.ScheduleEvent(EVENT_WAR_STOMP,      10000);
                             break;
                         default:
                             break;

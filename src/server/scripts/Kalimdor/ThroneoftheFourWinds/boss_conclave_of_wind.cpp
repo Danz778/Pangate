@@ -672,7 +672,7 @@ class boss_anshal : public CreatureScript
 
             void UltimateStarted() override
             {
-                events.RescheduleEvent(SPELL_SOOTHING_BREEZE, 15000 + 16000);
+                events.RescheduleEvent(EVENT_SOOTHING_BREEZE, 15000 + 16000);
                 events.RescheduleEvent(EVENT_NURTURE, 15000 + 35000);
             }
         };

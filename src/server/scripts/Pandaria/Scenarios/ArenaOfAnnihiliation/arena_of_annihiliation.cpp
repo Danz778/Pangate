@@ -982,7 +982,7 @@ class npc_arena_of_annihiliation_assassin : public CreatureScript
                         events.ScheduleEvent(EVENT_SPEED_OF_JINJA, urand(9 * IN_MILLISECONDS, 18 * IN_MILLISECONDS));
                         break;
                     case NPC_CLOUDBENDER_KOBO:
-                        events.ScheduleEvent(SPELL_CYCLONE_KICK, urand(18 * IN_MILLISECONDS, 31 * IN_MILLISECONDS));
+                        events.ScheduleEvent(EVENT_CYCLONE_KICK, urand(18 * IN_MILLISECONDS, 31 * IN_MILLISECONDS));
                         events.ScheduleEvent(EVENT_SERPENT_KICK, urand(7 * IN_MILLISECONDS, 16 * IN_MILLISECONDS));
                         events.ScheduleEvent(EVENT_TWISTER, urand(4 * IN_MILLISECONDS, 19 * IN_MILLISECONDS));
                         break;
@@ -1050,7 +1050,7 @@ class npc_arena_of_annihiliation_assassin : public CreatureScript
                             if (Unit* vict = me->GetVictim())
                                 me->CastSpell(vict, SPELL_CYCLONE_KICK, false);
 
-                            events.ScheduleEvent(SPELL_CYCLONE_KICK, urand(18 * IN_MILLISECONDS, 31 * IN_MILLISECONDS));
+                            events.ScheduleEvent(EVENT_CYCLONE_KICK, urand(18 * IN_MILLISECONDS, 31 * IN_MILLISECONDS));
                             break;
                         case EVENT_SPEED_OF_JINJA:
                             if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, NonTankTargetSelector(me)))

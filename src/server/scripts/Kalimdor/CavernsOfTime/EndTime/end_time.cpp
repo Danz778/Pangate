@@ -320,7 +320,7 @@ class npc_end_time_infinite_suppressor : public CreatureScript
                             if (Unit* vict = me->GetVictim())
                                 DoCast(vict, SPELL_TEMPORAL_VORTEX);
 
-                            events.ScheduleEvent(SPELL_TEMPORAL_VORTEX, urand(15000, 20000));
+                            events.ScheduleEvent(EVENT_TEMPORAL_VORTEX, urand(15000, 20000));
                             break;
                         default:
                             break;

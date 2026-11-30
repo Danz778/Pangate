@@ -1416,7 +1416,7 @@ struct npc_galakras_dragonmaw_bonecrusher : public ScriptedAI
             {
                 case EVENT_SHATTERING_ROAR:
                     DoCast(me, SPELL_SHATTERING_ROAR);
-                    events.ScheduleEvent(SPELL_SHATTERING_ROAR, 10 * IN_MILLISECONDS);
+                    events.ScheduleEvent(EVENT_SHATTERING_ROAR, 10 * IN_MILLISECONDS);
                     break;
                 case EVENT_FRACTURE:
                     hasControll = false;

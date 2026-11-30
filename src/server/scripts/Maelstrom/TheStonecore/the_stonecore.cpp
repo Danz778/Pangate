@@ -333,7 +333,7 @@ class npc_sc_millhouse_manastorm : public CreatureScript
                             return;
                         case EVENT_SHADOW_BOLT:
                             DoCast(me->GetVictim(), SPELL_SHADOW_BOLT);
-                            events.RescheduleEvent(EVENT_SHADOWBOLT, 1000);
+                            events.RescheduleEvent(EVENT_SHADOW_BOLT, 1000);
                             return;
                         case EVENT_FROSTBOLT_VOLLEY:
                             if (Unit *target = SelectTarget(SELECT_TARGET_RANDOM, 0))
@@ -343,7 +343,7 @@ class npc_sc_millhouse_manastorm : public CreatureScript
                         case EVENT_SHADOWFURY:
                             if (Unit *target = SelectTarget(SELECT_TARGET_RANDOM, 0))
                                 DoCast(target, SPELL_SHADOWFURY);
-                            events.RescheduleEvent(SPELL_SHADOWFURY, 5000 + rand()%15000);
+                            events.RescheduleEvent(EVENT_SHADOWFURY, 5000 + rand()%15000);
                             return;
                     }
                 }

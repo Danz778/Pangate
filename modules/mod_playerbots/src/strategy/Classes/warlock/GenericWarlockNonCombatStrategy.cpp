@@ -92,7 +92,11 @@ void GenericWarlockNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
 
 void WarlockPetStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    // TODO Warlock pets
+    // WarlockPetStrategy ("pet") is intentionally a no-op: pet summoning lives in the SummonX strategies
+    // (imp/felhunter/felguard/succubus/voidwalker, added per demon type) and out-of-combat pet management
+    // (set pet stance, toggle pet spell, has-pet) lives in GenericWarlockNonCombatStrategy; pet health
+    // (health funnel, dark regeneration) and pet interrupt live in GenericWarlockStrategy (combat). There is
+    // nothing further to port here, so the old "TODO Warlock pets" marker is dropped.
 }
 
 // #864 ("cast Summon <demon> ... out of combat, NOT has

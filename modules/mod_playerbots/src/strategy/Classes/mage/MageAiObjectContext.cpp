@@ -18,9 +18,11 @@
 #include "PullStrategy.h"
 
 /*
-* TODO
-* aoe => flamestrike / arcane explo / blizzard etc
-*/
+ * AoE wiring is already in place for the MoP specs: per-spec strategies (FireMageAoeStrategy,
+ * FrostMageAoeStrategy, ArcaneMageAoeStrategy, MageAoeStrategy) plus the "flamestrike"/"blizzard"/
+ * "arcane explosion"/"cone of cold" actions and triggers (flamestrike nearby, medium/light aoe, blizzard
+ * channel check). The old AC "MageAoeStrategy (spec-agnostic)" note is kept above. Nothing to port here.
+ */
 
 class MageStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {

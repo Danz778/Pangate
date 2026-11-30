@@ -2331,7 +2331,8 @@ class spell_pal_t15_protection_4p_bonus : public AuraScript
         if (eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->IsPositive())
             return;
 
-        damageTaken += eventInfo.GetDamageInfo()->GetDamage();
+        if (auto damageInfo = eventInfo.GetDamageInfo())
+            damageTaken += damageInfo->GetDamage();
         uint32 needed = GetUnitOwner()->CountPctFromMaxHealth(20);
         if (damageTaken >= needed)
         {

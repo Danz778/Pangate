@@ -881,7 +881,7 @@ struct npc_ragefire_dark_shaman_xorenth : public customCreatureAI
             if (eventId == EVENT_GLACIAL_FREEZE_TOTEM) // Announce
                 Talk(TALK_SPECIAL_4);
 
-            if (eventId == SPELL_RUINED_EARTH) // Announce
+            if (eventId == EVENT_RUINED_EARTH) // Announce
                 Talk(TALK_SPECIAL_5);
 
             ExecuteTargetEvent(SPELL_TWISTED_ELEMENTS, urand(2.6 * IN_MILLISECONDS, 3 * IN_MILLISECONDS), EVENT_TWISTED_ELEMENTS, eventId);

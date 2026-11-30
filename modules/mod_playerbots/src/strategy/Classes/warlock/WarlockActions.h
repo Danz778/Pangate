@@ -344,6 +344,7 @@ public:
     // qualifier never resolved ([SID] resolved=0, 253 lines / 23 demonology bots in w19), so isPossible was always false.
     CastHandOfGuldanAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hand of gul'dan") {}
     bool Execute(Event event) override;
+    bool isUseful() override;
 };
 SPELL_ACTION(CastSoulFireAction, "soul fire");
 

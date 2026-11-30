@@ -413,14 +413,17 @@ class spell_pri_solace_and_insanity : public AuraScript
 
     void HandleProc(ProcEventInfo& eventInfo)
     {
-        int32 heal = eventInfo.GetDamageInfo()->GetDamage();
-        uint32 spellId = SPELL_PRIEST_SOLACE_HEAL;
-        if (eventInfo.GetHitMask() & PROC_EX_CRITICAL_HIT)
+        if (auto damageInfo = eventInfo.GetDamageInfo())
         {
-            spellId = SPELL_PRIEST_SOLACE_HEAL_CRIT;
-            heal /= 2; // FIXME
+            int32 heal = damageInfo->GetDamage();
+            uint32 spellId = SPELL_PRIEST_SOLACE_HEAL;
+            if (eventInfo.GetHitMask() & PROC_EX_CRITICAL_HIT)
+            {
+                spellId = SPELL_PRIEST_SOLACE_HEAL_CRIT;
+                heal /= 2; // FIXME
+            }
+            GetUnitOwner()->CastCustomSpell(spellId, SPELLVALUE_BASE_POINT0, heal, GetUnitOwner(), true);
         }
-        GetUnitOwner()->CastCustomSpell(spellId, SPELLVALUE_BASE_POINT0, heal, GetUnitOwner(), true);
     }
 
     void Register() override
@@ -2466,7 +2469,7 @@ class spell_pri_atonement : public AuraScript
                 spellId = SPELL_PRIEST_ATONEMENT_HEAL_CRIT;
                 heal /= 2; // FIXME
             }
-            if (eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_SMITE && eventInfo.GetActionTarget())
+            if (eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_SMITE && eventInfo.GetActionTarget())
                 if (AuraEffect const* glyph = GetUnitOwner()->GetAuraEffect(SPELL_PRIEST_GLYPH_OF_SMITE, EFFECT_0))
                     if (eventInfo.GetActionTarget()->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PRIEST, flag128{ 0x100000 }, GetUnitOwner()->GetGUID()))
                         ApplyPct(heal, 100 - glyph->GetAmount());

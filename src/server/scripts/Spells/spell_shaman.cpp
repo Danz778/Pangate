@@ -3212,6 +3212,9 @@ class spell_sha_summon_elemental_familiar : public SpellScript
         // FIXME: Spells do not exist
         if (!familiars.empty())
         {
+            if (GetCaster()->GetMap() == nullptr)
+                return;
+
             Position pos = GetCaster()->GetPosition();
             GetCaster()->MovePositionToFirstCollision(pos, 5.0f, M_PI / 2);
 

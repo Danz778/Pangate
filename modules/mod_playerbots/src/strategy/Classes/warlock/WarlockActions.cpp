@@ -14,6 +14,7 @@
 #include "PlayerbotSpec.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "SpellHistory.h"   // CastHandOfGuldanAction::isUseful - SpellHistory::GetChargesAvailable
 
 bool CastGrimoireOfSacrificeAction::isUseful()
 {
@@ -229,7 +230,31 @@ bool UseSoulstoneHealerAction::Execute([[maybe_unused]] Event event)
 
 bool CastHandOfGuldanAction::Execute(Event event)
 {
-	return botAI->CastSpell(105174, GetTarget());
+    return botAI->CastSpell(105174, GetTarget());
+}
+
+// 5.4.8 Demonology: Hand of Gul'dan 105174 has 2 charges / 15 s and every 5.4.8 guide holds it for BOTH
+// charges (Warcraft Tavern: "you have two charges available, or will have the second charge available within
+// the next 5 seconds"; Method: "cast with 2 charges, or with 3 seconds left on the Shadowflame DoT") - firing a
+// lone charge recasts the same DoT early and wastes the pool. 0 charges are already rejected upstream
+// (CastSpellAction::isPossible -> CanCastSpell -> Player::HasSpellCooldown -> SpellHistory::IsReady, which is
+// charge-aware); this only holds the LAST charge back while the pool refills, so the
+// bot fills with shadow bolt / soul fire for the remaining seconds instead of spending one charge at a time.
+bool CastHandOfGuldanAction::isUseful()
+{
+    if (!CastSpellAction::isUseful())
+        return false;
+
+    uint32 spellId = 105174;    // same id Execute() casts, so the check reads the pool that cast charges
+    SpellHistory* history = bot->GetSpellHistory();
+    uint8 charges = history->GetChargesAvailable(spellId);
+    if (!charges)   // pool empty: the core gate would reject the cast anyway
+        return false;
+    if (charges > 1)
+        return true;
+
+    // One charge left: spend it only once the second one is about to land (5 s window), otherwise hold.
+    return history->GetChargeCooldown(spellId).ToMilliseconds() <= 5000;
 }
 
 bool CastChaosBoltAction::isUseful()

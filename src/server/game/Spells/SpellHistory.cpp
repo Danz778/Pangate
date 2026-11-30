@@ -249,6 +249,54 @@ bool SpellHistory::HasCharge(uint32 categoryId) const
     return !maxCharges || usedCharges < maxCharges;
 }
 
+uint8 SpellHistory::GetChargesAvailable(uint32 spellId) const
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!spellInfo)
+        return 0;
+
+    // A charge spell can carry its own RecoveryTime next to the charge pool (StartCooldown adds both);
+    // IsReady() blocks on either, so there is no use left while the spell-level cooldown runs.
+    if (HasCooldown(spellInfo))
+        return 0;
+
+    auto categories = spellInfo->GetSpellCategories();
+    if (!categories || !categories->ChargesCategory)
+        return 1;
+
+    SpellCategoryEntry const* category = sSpellCategoryStore.LookupEntry(categories->ChargesCategory);
+    if (!category || category->ChargeRegenTime == 0)
+        return 1;   // absent / bad DBC data (spell 127252, see HasCharge): never gate the spell
+
+    uint32 consumed = 0;
+    TimeValue resetTime;
+    TimeValue baseRegen;
+    auto itr = _spellCharges.find(category->Id);
+    if (itr != _spellCharges.end())
+    {
+        consumed = itr->second.ConsumedCharges;
+        resetTime = itr->second.CurrentResetTime;
+        baseRegen = itr->second.BaseRegenTime;
+    }
+
+    // Roll the regenerations that are already due forward without mutating (same walk as HasCharge). The
+    // baseRegen check only stops a pathological zero-regen entry from looping forever.
+    TimeValue const now = TimeValue::Now();
+    while (consumed && baseRegen > TimeValue::zero() && resetTime <= now)
+    {
+        --consumed;
+        resetTime += baseRegen;
+    }
+
+    uint32 maxCharges = category->MaxCharges;
+    if (!maxCharges)
+        maxCharges = uint32(_owner->GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_CHARGES, category->Id));
+    if (!maxCharges)    // uncapped pool: at least one use, never blocks
+        return 1;
+
+    return uint8(consumed >= maxCharges ? 0 : maxCharges - consumed);
+}
+
 bool SpellHistory::HasCategoryCooldown(uint32 categoryId) const
 {
     auto itr = _categoryCooldowns.find(categoryId);

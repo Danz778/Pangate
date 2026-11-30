@@ -801,19 +801,30 @@ class spell_dk_anti_magic_shell_raid : public SpellScriptLoader
 
             void CalculateAmount(AuraEffect const* /*aurEff*/, float& amount, bool& /*canBeRecalculated*/)
             {
-                // TODO: this should absorb limited amount of damage, but no info on calculation formula
-                amount = -1;
+                if (Unit* caster = GetCaster())
+                    amount = caster->CountPctFromMaxHealth(GetSpellInfo()->Effects[EFFECT_1].CalcValue(caster));
             }
 
-            void Absorb(AuraEffect * /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+            void Absorb(AuraEffect * aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
             {
-                 absorbAmount = CalculatePct(dmgInfo.GetDamage(), absorbPct);
+                absorbAmount = std::min(CalculatePct(dmgInfo.GetDamage(), absorbPct), uint32(aurEff->GetAmount()));
+            }
+
+            void Trigger(AuraEffect*, DamageInfo&, uint32& absorbAmount)
+            {
+                // In sniffs it is about 0.70-0.96%, but heavy pve spells almost always 0.88, I dunno
+                int32 amount = std::round(CalculatePct(float(absorbAmount), 0.88f));
+                GetUnitOwner()->CastCustomSpell(SPELL_DK_RUNIC_POWER_ENERGIZE, SPELLVALUE_BASE_POINT0, amount, GetUnitOwner(), true);
             }
 
             void Register() override
             {
                  DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_anti_magic_shell_raid_AuraScript::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
                  OnEffectAbsorb += AuraEffectAbsorbFn(spell_dk_anti_magic_shell_raid_AuraScript::Absorb, EFFECT_0);
+
+                 if (m_scriptSpellId != 48707)
+                     return;
+                 AfterEffectAbsorb += AuraEffectAbsorbFn(spell_dk_anti_magic_shell_raid_AuraScript::Trigger, EFFECT_0);
             }
         };
 

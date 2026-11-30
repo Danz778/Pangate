@@ -517,10 +517,34 @@ void Custom_GetMenu (Player* pPlayer, Creature* pCreature, uint32 Key)
     pPlayer->PlayerTalkClass->SendGossipMenu(Custom_GetText(Key, pPlayer), pCreature->GetGUID());
 }
 
+// Summoned teleporter turtle: follows the owner only by proximity. Despawn as
+// soon as the owner is gone (logout) or moves more than 100 yards away.
+class npc_world_teleporter_ai : public ScriptedAI
+{
+public:
+    npc_world_teleporter_ai(Creature* creature) : ScriptedAI(creature) { }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        TempSummon* summon = me->ToTempSummon();
+        if (!summon) // permanent teleporter NPC, not a summon
+            return;
+
+        Unit* summoner = summon->GetSummoner();
+        if (!summoner || me->GetDistance(summoner) > 100.0f)
+            me->DespawnOrUnsummon();
+    }
+};
+
 class npc_world_teleporter : public CreatureScript
 {
     public:
     npc_world_teleporter(): CreatureScript("npc_world_teleporter") { }
+
+    CreatureAI* GetAI(Creature* creature) const override
+    {
+        return new npc_world_teleporter_ai(creature);
+    }
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature)
     {
@@ -574,8 +598,14 @@ public:
 
     bool OnUse(Player* pPlayer, Item* /*pItem*/, SpellCastTargets const& /*targets*/) override
     {
-        if (!pPlayer->FindNearestCreature(TELEPORTER_PET_ENTRY, 100.0f, true))
-            pPlayer->SummonCreature(TELEPORTER_PET_ENTRY, pPlayer->GetPositionX(), pPlayer->GetPositionY(), pPlayer->GetPositionZ(), pPlayer->GetOrientation(), TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 3600000ms);
+        // Exactly one turtle per player: replace any existing one instead of
+        // stacking summons when the player has moved away from the old one.
+        std::list<TempSummon*> summons;
+        pPlayer->GetSummons(summons, TELEPORTER_PET_ENTRY);
+        for (TempSummon* summon : summons)
+            summon->DespawnOrUnsummon();
+
+        pPlayer->SummonCreature(TELEPORTER_PET_ENTRY, pPlayer->GetPositionX(), pPlayer->GetPositionY(), pPlayer->GetPositionZ(), pPlayer->GetOrientation(), TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 30000ms);
         return true;
     }
 };

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ScriptPCH.h"
+#include "SpellMgr.h"
 
 struct struktura
 {
@@ -48,6 +49,7 @@ enum eMenu : uint32
     MENU_SERVICES           = 300,
     MENU_SERVICES_BUFFS     = 301,
     MENU_SERVICES_CONSUMABLES = 302,
+    MENU_SERVICES_PROFESSIONS = 303,
 };
 
 static constexpr uint8 ICON_TELE    = 2; // faction crest, used for teleports
@@ -67,7 +69,50 @@ enum eServiceAction : uint32
     SVC_MAX_SKILL       = 4,
     SVC_RIDING          = 5,
     SVC_RAID_BUFFS      = 6,
+    SVC_OPEN_GLYPHS     = 7,
+    SVC_FREE_MOUNT      = 8,
+    SVC_TRIAL_FLASHS    = 11, // 9, 10 reserved
+    SVC_TRIAL_RAID      = 12,
+    SVC_TRIAL_XP        = 13,
 };
+
+// Profession submenu uses its own sender so its actions (indexes into
+// profession_opening) never collide with the pandariq row indexes.
+static constexpr uint32 GOSSIP_SENDER_PROFESSION_OPEN = 500;
+static constexpr uint32 PROFESSION_OPEN_BACK = 999;
+
+// Starter (apprentice) spells. These only open the profession; the boost
+// tokens from boost_profession.cpp are what raise the skill to 600.
+struct ProfessionOpening
+{
+    char const* name;
+    uint32 spell;
+    uint32 cost;
+};
+
+static const ProfessionOpening profession_opening[] =
+{
+    { "Alchemy",         2259,  0 },
+    { "Blacksmithing",   2018,  0 },
+    { "Cooking",         2550,  0 },
+    { "Enchanting",      7411,  0 },
+    { "Engineering",     4036,  0 },
+    { "First Aid",       3273,  0 },
+    { "Fishing",         7620,  0 },
+    { "Herbalism",       2366,  0 },
+    { "Inscription",     45357, 0 },
+    { "Jewelcrafting",   25229, 0 },
+    { "Leatherworking",  2108,  0 },
+    { "Mining",          2575,  0 },
+    { "Skinning",        8613,  0 },
+    { "Tailoring",       3908,  0 },
+    { "Archaeology",     78670, 0 },
+};
+
+static constexpr uint32 PROFESSION_OPEN_COUNT = sizeof(profession_opening) / sizeof(*profession_opening);
+
+// Opening a profession costs 200 silver (2000 copper).
+static constexpr uint32 PROFESSION_OPEN_COST = 2000;
 
 //	{menu_id, next_menu_id, icon, name, cost, level, faction, map, x, y, z, o}
 Lokacii pandariq [] = // key = i & Key
@@ -358,6 +403,12 @@ Lokacii pandariq [] = // key = i & Key
     {MENU_SERVICES, 0, ICON_SERVICE, "Remove resurrection sickness", 20000, 0, 0, SVC_BASE + SVC_RESURRECT_SICK, 0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Max weapon skills",          100000, 0, 0, SVC_BASE + SVC_MAX_SKILL, 0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Master Riding",               50000, 0, 0, SVC_BASE + SVC_RIDING,     0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Open glyphs",          0, 0, 0, SVC_BASE + SVC_OPEN_GLYPHS,    0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Free mount: Riding Apprentice", 0, 0, 0, SVC_BASE + SVC_FREE_MOUNT,   0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Trial Flasks & Well Fed (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_FLASHS, 0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Trial Raid Buffs (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_RAID,   0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Trial XP Boost (1h)",   0, 0, 0, SVC_BASE + SVC_TRIAL_XP,     0, 0, 0, 0},
+    {MENU_SERVICES, MENU_SERVICES_PROFESSIONS, ICON_MENU, "Open profession", 0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_BUFFS, ICON_MENU, "Buffs",       0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_CONSUMABLES, ICON_MENU, "Consumables", 0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_MAIN, ICON_BACK, "Back",                  0, 0, 0, 0, 0, 0, 0, 0},
@@ -490,6 +541,67 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
             for (uint32 spell : { 21562u, 1126u, 1459u, 19740u, 6673u })
                 pPlayer->AddAura(spell, pPlayer);
             break;
+        case SVC_OPEN_GLYPHS:
+        {
+            if (auto glyphs = sSpellMgr->GetGlyphsForClass(pPlayer->GetClass()))
+                for (uint32 spell : *glyphs)
+                    if (!pPlayer->HasSpell(spell))
+                        pPlayer->LearnSpell(spell, false);
+            pPlayer->SaveToDB();
+            pPlayer->GetSession()->SendNotification("All class glyphs learned.");
+            break;
+        }
+        case SVC_FREE_MOUNT:
+            // Riding Apprentice (33388) is the base mount-access spell tier, so a level 1
+            // player can own and use a mount without buying riding from a trainer.
+            if (!pPlayer->HasSpell(33388)) // Riding Apprentice
+                pPlayer->LearnSpell(33388, false);
+            pPlayer->SaveToDB();
+            pPlayer->GetSession()->SendNotification("Free mount granted.");
+            break;
+        case SVC_TRIAL_FLASHS:
+        {
+            std::vector<uint32> spells = { 105689u, 105691u, 105696u, 105694u, 104273u };
+            for (uint32 spell : spells)
+            {
+                if (pPlayer->HasAura(spell))
+                    continue; // trial already active
+                Aura* aura = pPlayer->AddAura(spell, pPlayer);
+                aura->SetDuration(3600, false);
+                aura->RefreshTimers(false);
+            }
+            pPlayer->SaveToDB();
+            pPlayer->GetSession()->SendNotification("Trial buffs applied for 1 hour.");
+            break;
+        }
+        case SVC_TRIAL_RAID:
+        {
+            std::vector<uint32> spells = { 21562u, 1126u, 1459u, 19740u, 6673u };
+            for (uint32 spell : spells)
+            {
+                if (pPlayer->HasAura(spell))
+                    continue; // trial already active
+                Aura* aura = pPlayer->AddAura(spell, pPlayer);
+                aura->SetDuration(3600, false);
+                aura->RefreshTimers(false);
+            }
+            pPlayer->SaveToDB();
+            pPlayer->GetSession()->SendNotification("Trial raid buffs applied for 1 hour.");
+            break;
+        }
+        case SVC_TRIAL_XP:
+        {
+            // 127250 - Ancient Knowledge (SPELL_AURA_MOD_XP_PCT) = XP boost aura.
+            if (!pPlayer->HasAura(127250))
+            {
+                Aura* aura = pPlayer->AddAura(127250, pPlayer);
+                aura->SetDuration(3600, false);
+                aura->RefreshTimers(false);
+            }
+            pPlayer->SaveToDB();
+            pPlayer->GetSession()->SendNotification("Trial XP boost applied for 1 hour.");
+            break;
+        }
         default:
             // consumable: map holds SVC_BASE + spellId
             pPlayer->AddAura(action, pPlayer);
@@ -497,8 +609,46 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
     }
 }
 
+void Custom_OpenProfession (Player* pPlayer, uint32 index)
+{
+    if (index >= PROFESSION_OPEN_COUNT)
+        return;
+
+    ProfessionOpening const& entry = profession_opening[index];
+    if (pPlayer->HasSpell(entry.spell))
+    {
+        pPlayer->GetSession()->SendNotification("You already know that profession.");
+        pPlayer->CLOSE_GOSSIP_MENU();
+        return;
+    }
+
+    if (PROFESSION_OPEN_COST > 0 && !pPlayer->HasEnoughMoney(static_cast<uint64>(PROFESSION_OPEN_COST)))
+    {
+        pPlayer->GetSession()->SendNotification("%s", ERROR_NO_GOLD);
+        pPlayer->CLOSE_GOSSIP_MENU();
+        return;
+    }
+
+    if (PROFESSION_OPEN_COST > 0)
+        pPlayer->ModifyMoney(-static_cast<int64>(PROFESSION_OPEN_COST));
+
+    pPlayer->LearnSpell(entry.spell, false);
+    pPlayer->SaveToDB();
+    pPlayer->GetSession()->SendNotification("%s profession opened.", entry.name);
+    pPlayer->CLOSE_GOSSIP_MENU();
+}
+
 void Custom_GetMenu (Player* pPlayer, Creature* pCreature, uint32 Key)
 {
+    if (Key == MENU_SERVICES_PROFESSIONS)
+    {
+        for (uint32 i = 0; i < PROFESSION_OPEN_COUNT; ++i)
+            pPlayer->ADD_GOSSIP_ITEM_EXTENDED(ICON_SERVICE, profession_opening[i].name, GOSSIP_SENDER_PROFESSION_OPEN, i, "", PROFESSION_OPEN_COST, false);
+        pPlayer->ADD_GOSSIP_ITEM_EXTENDED(ICON_BACK, "Back", GOSSIP_SENDER_PROFESSION_OPEN, PROFESSION_OPEN_BACK, "", 0, false);
+        pPlayer->PlayerTalkClass->SendGossipMenu(Custom_GetText(Key, pPlayer), pCreature->GetGUID());
+        return;
+    }
+
     bool ENDMENU = false;
     for(uint32 i = 0; i < TELEPORT_COUNT; i++)
     {
@@ -552,9 +702,18 @@ class npc_world_teleporter : public CreatureScript
         return true;
     }
 
-    bool OnGossipSelect(Player* pPlayer, Creature* pCreature, uint32 /*uiSender*/, uint32 uiAction)
+    bool OnGossipSelect(Player* pPlayer, Creature* pCreature, uint32 uiSender, uint32 uiAction)
     {
         pPlayer->PlayerTalkClass->ClearMenus(); // clear the menu
+
+        if (uiSender == GOSSIP_SENDER_PROFESSION_OPEN)
+        {
+            if (uiAction == PROFESSION_OPEN_BACK)
+                Custom_GetMenu(pPlayer, pCreature, MENU_SERVICES);
+            else
+                Custom_OpenProfession(pPlayer, uiAction);
+            return true;
+        }
 
         if (uiAction >= TELEPORT_COUNT)
             return true;

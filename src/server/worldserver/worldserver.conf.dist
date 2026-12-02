@@ -1517,6 +1517,40 @@ Guardian.PeakStatsInterval = 60
 ###################################################################################################
 
 ###################################################################################################
+# AUTO AFK KICK
+#
+# Automatic kick of players that stayed in the AFK state (flagged through the
+# /afk chat command) for longer than the configured threshold. Lightweight
+# script-side timer scan, does not load the core.
+
+#    AutoAFK.Enable
+#        Description: Enable automatic AFK kick for players that stayed AFK for too long.
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+#
+AutoAFK.Enable = 0
+
+#    AutoAFK.CheckInterval
+#        Description: How often (in seconds) to scan online players for AFK duration.
+#        Default:     60
+#
+AutoAFK.CheckInterval = 60
+
+#    AutoAFK.KickAfterMinutes
+#        Description: Minutes after which an AFK player gets kicked.
+#        Default:     30
+#
+AutoAFK.KickAfterMinutes = 30
+
+#    AutoAFK.NotifyGMs
+#        Description: Notify online GMs when an auto AFK kick is taken.
+#        Default:     1 - (Enabled)
+#
+AutoAFK.NotifyGMs = 1
+
+###################################################################################################
+
+###################################################################################################
 # PLAYER INTERACTION
 #
 #    AllowTwoSide.Interaction.Calendar

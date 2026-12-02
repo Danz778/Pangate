@@ -30,6 +30,7 @@
 #include "CellImpl.h"
 #include "Channel.h"
 #include "ChannelMgr.h"
+#include "CharacterCache.h"
 #include "CharacterDatabaseCleaner.h"
 #include "Chat.h"
 #include "CinematicMgr.h"
@@ -5045,6 +5046,12 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
         sWorld->UpdateRealmCharCount(accountId);
 
     sWorld->DeleteCharacterNameData(playerguid);
+
+    if (CharacterCacheEntry const* cache = sCharacterCache->GetCharacterCacheByGuid(playerguid))
+    {
+        std::string const name = cache->Name;
+        sCharacterCache->DeleteCharacterCacheEntry(playerguid, name);
+    }
 }
 
 /**
@@ -30000,10 +30007,9 @@ std::string Player::GetMapAreaAndZoneString()
     std::string zoneName = "Unknown";
     if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId))
     {
-        int locale = GetSession()->GetSessionDbcLocale();
-        areaName = area->area_name[locale];
+        areaName = area->area_name;
         if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(area->ParentAreaID))
-            zoneName = zone->area_name[locale];
+            zoneName = zone->area_name;
     }
 
     std::ostringstream str;

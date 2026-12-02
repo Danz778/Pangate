@@ -19,6 +19,7 @@
 #include "AccountMgr.h"
 #include "AchievementMgr.h"
 #include "CalendarMgr.h"
+#include "CharacterCache.h"
 #include "Chat.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
@@ -2946,6 +2947,7 @@ bool Guild::LoadMemberFromDB(Field* fields)
         return false;
     }
     m_members[lowguid] = member;
+    sCharacterCache->UpdateCharacterGuildId(member->GetGUID(), GetId());
     return true;
 }
 
@@ -3280,6 +3282,8 @@ bool Guild::AddMember(ObjectGuid guid, uint8 rankId)
         m_members[lowguid] = member;
     }
 
+    sCharacterCache->UpdateCharacterGuildId(guid, GetId());
+
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_GUILD_MEMBER_REPUTATION);
     stmt->setInt32(0, guid.GetCounter());
     PreparedQueryResult result = CharacterDatabase.Query(stmt);
@@ -3401,6 +3405,7 @@ void Guild::DeleteMember(ObjectGuid guid, bool isDisbanding, bool isKicked, bool
     if (Member* member = GetMember(guid))
         delete member;
     m_members.erase(lowguid);
+    sCharacterCache->UpdateCharacterGuildId(guid, 0);
 
     // If player not online data in data field will be loaded from guild tabs no need to update it !!
     if (player)

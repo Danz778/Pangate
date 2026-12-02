@@ -195,7 +195,7 @@ public:
             Talk(SAY_AGGRO);
             DoZoneInCombat();
 
-            instance->SetData64(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
+            instance->SetGuidData(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
             instance->SetData(DATA_KARATHRESSEVENT, IN_PROGRESS);
         }
 
@@ -363,7 +363,7 @@ public:
         {
             if (instance)
             {
-                instance->SetData64(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
+                instance->SetGuidData(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
                 instance->SetData(DATA_KARATHRESSEVENT, IN_PROGRESS);
             }
         }
@@ -495,7 +495,7 @@ public:
         {
             if (instance)
             {
-                instance->SetData64(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
+                instance->SetGuidData(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
                 instance->SetData(DATA_KARATHRESSEVENT, IN_PROGRESS);
             }
             DoCast(me, SPELL_WINDFURY_WEAPON);
@@ -617,7 +617,7 @@ public:
         {
             if (instance)
             {
-                instance->SetData64(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
+                instance->SetGuidData(DATA_KARATHRESSEVENT_STARTER, who->GetGUID());
                 instance->SetData(DATA_KARATHRESSEVENT, IN_PROGRESS);
             }
         }

@@ -1456,7 +1456,64 @@ Warden.ClientCheckFailAction = 0
 
 Warden.BanDuration = 86400
 
+###################################################################################################
+# SERVER GUARDIAN
 #
+# Automatic action on players that exceed the anticheat report threshold.
+# Requires sql/updates/world/2026_12_02_00_guardian_log.sql
+#
+#    Guardian.Enable
+#        Description: Enable Server Guardian automatic kick/ban on cheaters.
+#        Default:     0 - (disabled)
+#                     1 - (enabled)
+#
+Guardian.Enable = 1
+
+#    Guardian.CheckInterval
+#        Description: How often (in seconds) to scan online players for excessive reports.
+#        Default:     10
+#
+Guardian.CheckInterval = 10
+
+#    Guardian.MaxReports
+#        Description: Maximum anticheat reports before action is taken.
+#        Default:     70
+#
+Guardian.MaxReports = 70
+
+#    Guardian.Action
+#        Description: Action taken when threshold is reached.
+#        Default:     1
+#                     0 - log only
+#                     1 - kick
+#                     2 - kick + IP ban
+#
+Guardian.Action = 1
+
+#    Guardian.BanDuration
+#        Description: Ban duration in seconds (only used if Guardian.Action = 2).
+#        Default:     3600 - (1 hour)
+#
+Guardian.BanDuration = 3600
+
+#    Guardian.NotifyGMs
+#        Description: Notify online GMs when a guardian action is taken.
+#        Default:     1
+#
+Guardian.NotifyGMs = 1
+
+#    Guardian.LogPeakStats
+#        Description: Log online player / session counts periodically for capacity planning.
+#        Default:     0
+#
+Guardian.LogPeakStats = 0
+
+#    Guardian.PeakStatsInterval
+#        Description: Interval in seconds between peak stat log lines.
+#        Default:     60
+#
+Guardian.PeakStatsInterval = 60
+
 ###################################################################################################
 
 ###################################################################################################

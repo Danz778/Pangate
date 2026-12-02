@@ -2187,6 +2187,8 @@ void AddSC_solocraft_system();
 void AddSC_battle_pay_items();
 void AddSC_Custom_World_Chat();
 void AddSC_item_service_tokens();
+void AddSC_protected_zone();
+void AddSC_server_guardian();
 
 void AddCustomScripts()
 {
@@ -2205,6 +2207,8 @@ void AddCustomScripts()
 	AddSC_solocraft_system();
 	AddSC_Custom_World_Chat();
 	AddSC_item_service_tokens();
+	AddSC_protected_zone();
+	AddSC_server_guardian();
 
 #endif
     AddSC_Anticheat();

@@ -1551,6 +1551,68 @@ AutoAFK.NotifyGMs = 1
 ###################################################################################################
 
 ###################################################################################################
+# VOTE KICK
+#
+# Player driven vote kick (.votekick / .voteyes / .voteno), script side only.
+# Playerbots never count as voters and are never valid targets. Targets in
+# combat or inside a dungeon / battleground / arena cannot be voted on.
+
+#    VoteKick.Enable
+#        Description: Enable the player vote kick commands.
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+#
+VoteKick.Enable = 1
+
+#    VoteKick.MinOnlinePlayers
+#        Description: Minimum number of players online (playerbots excluded) before a vote can start.
+#        Default:     5
+#
+VoteKick.MinOnlinePlayers = 5
+
+#    VoteKick.MinYesVotes
+#        Description: Minimum number of yes votes required to kick, regardless of the percentage.
+#        Default:     3
+#
+VoteKick.MinYesVotes = 3
+
+#    VoteKick.YesPercent
+#        Description: Percentage of the real players online that must vote yes for the kick to pass.
+#        Default:     60
+#
+VoteKick.YesPercent = 60
+
+#    VoteKick.DurationSeconds
+#        Description: Seconds a vote stays open before it times out.
+#        Default:     90
+#
+VoteKick.DurationSeconds = 90
+
+#    VoteKick.CooldownMinutes
+#        Description: Minutes a player must wait between starting two votes (anti abuse).
+#                     Tracked per account and kept across logout, so relogging does not
+#                     reset it.
+#        Default:     120
+#
+VoteKick.CooldownMinutes = 120
+
+#    VoteKick.TargetCooldownMinutes
+#        Description: Minutes before the same player can be the target of another vote,
+#                     whether the previous vote passed or failed (anti harassment).
+#                     0 disables this protection.
+#        Default:     30
+#
+VoteKick.TargetCooldownMinutes = 30
+
+#    VoteKick.NotifyGMs
+#        Description: Notify online GMs when a vote kick results in a kick.
+#        Default:     1 - (Enabled)
+#
+VoteKick.NotifyGMs = 1
+
+###################################################################################################
+
+###################################################################################################
 # PLAYER INTERACTION
 #
 #    AllowTwoSide.Interaction.Calendar

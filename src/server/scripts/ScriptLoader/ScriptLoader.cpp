@@ -2190,6 +2190,7 @@ void AddSC_item_service_tokens();
 void AddSC_protected_zone();
 void AddSC_server_guardian();
 void AddSC_auto_afk_kick();
+void AddSC_vote_kick();
 
 void AddCustomScripts()
 {
@@ -2211,6 +2212,7 @@ void AddCustomScripts()
 	AddSC_protected_zone();
 	AddSC_server_guardian();
 	AddSC_auto_afk_kick();
+	AddSC_vote_kick();
 
 #endif
     AddSC_Anticheat();

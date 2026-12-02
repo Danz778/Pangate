@@ -1610,6 +1610,78 @@ VoteKick.TargetCooldownMinutes = 30
 #
 VoteKick.NotifyGMs = 1
 
+#    VoteKick.MuteMinutes
+#        Description: Length of the mute applied when a vote mute (.votemute + .voteyes/.voteno)
+#                     passes (seconds converted from minutes).
+#        Default:     10
+#
+VoteKick.MuteMinutes = 10
+
+###################################################################################################
+
+###################################################################################################
+# ANNOUNCE / NAME FILTER / PROTECTED ZONE
+#
+#    Announce.Enable
+#        Description: Enable custom announcements / welcome.
+#        Default:     1 - (Enabled)
+#
+Announce.Enable = 1
+
+#    Announce.IntervalMinutes
+#        Description: Interval (minutes) between rotating announcements.
+#        Default:     15
+#
+Announce.IntervalMinutes = 15
+
+#    Announce.Welcome
+#        Description: Message sent to a player on login.
+#        Default:     0 - (empty)
+#
+Announce.Welcome = Welcome to Azeroth!
+
+#    Announce.Message.1
+#        Description: Rotating world announcement (1-20 supported).
+#        Default:     (empty)
+#
+Announce.Message.1 = The Horde and Alliance have declared war on the Burning Legion! All heroes, prepare.
+
+#    Announce.Message.2
+#        Description: Rotating world announcement (1-20 supported).
+#        Default:     (empty)
+#
+Announce.Message.2 = Reminder: world boss respawns are scheduled hourly.
+
+#    NameFilter.Enable
+#        Description: Enable name filter (login check against NameFilter.Words).
+#        Default:     0 - (Disabled)
+#
+NameFilter.Enable = 0
+
+#    NameFilter.Action
+#        Description: Action on bad name. 0 = log only, 1 = kick.
+#        Default:     1 - (Kick)
+#
+NameFilter.Action = 1
+
+#    NameFilter.Words
+#        Description: Comma separated banned words (lowercase substring match).
+#        Default:     0 - (empty)
+#
+NameFilter.Words = gm,admin,rat,anjing,anj
+
+#    ProtectedZone.ExtraMaps
+#        Description: Comma separated map ids that are protected (teleport to home) for non-GM players.
+#        Default:     451
+#
+ProtectedZone.ExtraMaps = 451
+
+#    ProtectedZone.ExtraZones
+#        Description: Comma separated zone ids that are protected (teleport to home) for non-GM players.
+#        Default:     876
+#
+ProtectedZone.ExtraZones = 876
+
 ###################################################################################################
 
 ###################################################################################################
@@ -1906,10 +1978,10 @@ ChatStrictLinkChecking.Kick = 0
 #
 #    ChatFlood.MessageCount
 #        Description: Chat flood protection, number of messages before player gets muted.
-#        Default:     10 - (Enabled)
+#        Default:     8 - (Enabled)
 #                     0  - (Disabled)
 
-ChatFlood.MessageCount = 10
+ChatFlood.MessageCount = 8
 
 #
 #    ChatFlood.MessageDelay
@@ -1923,7 +1995,7 @@ ChatFlood.MessageDelay = 1
 #        Description: Time (in seconds) characters get muted for violating ChatFlood.MessageCount.
 #        Default:     10
 
-ChatFlood.MuteTime = 10
+ChatFlood.MuteTime = 5
 
 #
 #    Channel.RestrictedLfg

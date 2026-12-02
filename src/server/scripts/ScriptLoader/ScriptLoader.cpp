@@ -2191,6 +2191,8 @@ void AddSC_protected_zone();
 void AddSC_server_guardian();
 void AddSC_auto_afk_kick();
 void AddSC_vote_kick();
+void AddSC_announce();
+void AddSC_name_filter();
 
 void AddCustomScripts()
 {
@@ -2213,6 +2215,8 @@ void AddCustomScripts()
 	AddSC_server_guardian();
 	AddSC_auto_afk_kick();
 	AddSC_vote_kick();
+	AddSC_announce();
+	AddSC_name_filter();
 
 #endif
     AddSC_Anticheat();

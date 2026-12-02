@@ -56,12 +56,16 @@ namespace VoteKick
     uint32 DurationSeconds = 90;
     uint32 CooldownMinutes = 120;
     uint32 TargetCooldownMinutes = 30;
+    uint32 MuteMinutes = 10;
     bool NotifyGMs = true;
 
     uint32 UpdateTimer = 0;
 
+    enum class VoteAction { Kick, Mute };
+
     struct Vote
     {
+        VoteAction action = VoteAction::Kick;
         ObjectGuid target;
         std::string targetName;
         ObjectGuid initiator;
@@ -147,7 +151,7 @@ namespace VoteKick
         }
     }
 
-    void ResolvePassed(ObjectGuid targetGuid, std::string const& targetName)
+    void ResolvePassed(ObjectGuid targetGuid, std::string const& targetName, VoteAction action)
     {
         Player* target = ObjectAccessor::FindPlayer(targetGuid);
         if (!target)
@@ -164,6 +168,23 @@ namespace VoteKick
 
         std::string ip = target->GetSession()->GetRemoteAddress();
         uint32 accountId = target->GetSession()->GetAccountId();
+
+        if (action == VoteAction::Mute)
+        {
+            // Core mute enforcement (Player::CanSpeak + ChatHandler) blocks chat
+            // for the next MuteMinutes. No custom chat script needed for this.
+            target->GetSession()->m_muteTime = (time_t)(time(nullptr) + (time_t)MuteMinutes * 60);
+
+            TC_LOG_ERROR("vote.kick", "Vote mute passed: %s (guid=%u, account=%u, ip=%s) for %u min",
+                targetName.c_str(), target->GetGUID().GetCounter(), accountId, ip.c_str(), MuteMinutes);
+
+            Broadcast("|cFFFF0000[VoteKick]|r Vote passed. '" + targetName + "' muted for " + std::to_string(MuteMinutes) + " minute(s).");
+
+            if (NotifyGMs)
+                NotifyGMs("|cFFFF0000[VoteKick]|r '" + targetName + "' (account " + std::to_string(accountId) + ", IP " + ip + ") muted by player vote.");
+
+            return;
+        }
 
         TC_LOG_ERROR("vote.kick", "Vote kick passed: %s (guid=%u, account=%u, ip=%s)",
             targetName.c_str(), target->GetGUID().GetCounter(), accountId, ip.c_str());
@@ -182,6 +203,7 @@ namespace VoteKick
     {
         ObjectGuid targetGuid;
         std::string targetName;
+        VoteAction action = VoteAction::Kick;
         bool passed = false;
         bool failed = false;
         std::string failureMessage;
@@ -198,13 +220,14 @@ namespace VoteKick
             if (now - Active->startedAt >= (time_t)DurationSeconds)
             {
                 failed = true;
-                failureMessage = "|cFFFF0000[VoteKick]|r Vote timed out. '" + Active->targetName + "' was not kicked.";
+                failureMessage = "|cFFFF0000[VoteKick]|r Vote timed out for '" + Active->targetName + "'.";
             }
             else if (Active->yes.size() >= required)
             {
                 passed = true;
                 targetGuid = Active->target;
                 targetName = Active->targetName;
+                action = Active->action;
             }
             else
             {
@@ -222,12 +245,12 @@ namespace VoteKick
         }
 
         if (passed)
-            ResolvePassed(targetGuid, targetName);
+            ResolvePassed(targetGuid, targetName, action);
         else if (failed)
             Broadcast(failureMessage);
     }
 
-    bool HandleStart(ChatHandler* handler, char const* args)
+    bool HandleStart(ChatHandler* handler, char const* args, VoteAction action)
     {
         if (!Enabled)
         {
@@ -248,7 +271,7 @@ namespace VoteKick
         std::string name = args ? args : "";
         if (name.empty())
         {
-            handler->SendSysMessage("Usage: .votekick <player name>");
+            handler->SendSysMessage(action == VoteAction::Mute ? "Usage: .votemute <player name>" : "Usage: .votekick <player name>");
             return true;
         }
         name = name.substr(0, name.find(' '));
@@ -334,19 +357,31 @@ namespace VoteKick
             }
 
             Active = std::make_unique<Vote>();
+            Active->action = action;
             Active->target = target->GetGUID();
             Active->targetName = target->GetName();
             Active->initiator = initiator->GetGUID();
             Active->initiatorName = initiator->GetName();
             Active->startedAt = now;
 
-            startMessage = "|cFFFF0000[VoteKick]|r " + initiator->GetName() + " started a vote kick on '" + target->GetName()
+            startMessage = "|cFFFF0000[VoteKick]|r " + initiator->GetName() + " started a "
+                + (action == VoteAction::Mute ? "vote mute" : "vote kick") + " on '" + target->GetName()
                 + "'. Type .voteyes or .voteno. Need " + std::to_string(required) + " yes vote(s) of "
                 + std::to_string(realOnline) + " player(s) within " + std::to_string(DurationSeconds) + "s.";
         }
 
         Broadcast(startMessage);
         return true;
+    }
+
+    bool HandleStartKick(ChatHandler* handler, char const* args)
+    {
+        return HandleStart(handler, args, VoteAction::Kick);
+    }
+
+    bool HandleStartMute(ChatHandler* handler, char const* args)
+    {
+        return HandleStart(handler, args, VoteAction::Mute);
     }
 
     bool HandleVote(ChatHandler* handler, bool yes)
@@ -412,7 +447,8 @@ public:
     {
         static std::vector<ChatCommand> commandTable =
         {
-            { "votekick", &VoteKick::HandleStart, VoteKick::RBAC_PERM_COMMAND_VOTEKICK, Trinity::ChatCommands::Console::No },
+            { "votekick", &VoteKick::HandleStartKick, VoteKick::RBAC_PERM_COMMAND_VOTEKICK, Trinity::ChatCommands::Console::No },
+            { "votemute", &VoteKick::HandleStartMute, VoteKick::RBAC_PERM_COMMAND_VOTEKICK, Trinity::ChatCommands::Console::No },
             { "voteyes",  &VoteKick::HandleYes,   VoteKick::RBAC_PERM_COMMAND_VOTEKICK, Trinity::ChatCommands::Console::No },
             { "voteno",   &VoteKick::HandleNo,    VoteKick::RBAC_PERM_COMMAND_VOTEKICK, Trinity::ChatCommands::Console::No },
         };
@@ -434,6 +470,7 @@ public:
         VoteKick::DurationSeconds = sConfigMgr->GetIntDefault("VoteKick.DurationSeconds", 90);
         VoteKick::CooldownMinutes = sConfigMgr->GetIntDefault("VoteKick.CooldownMinutes", 120);
         VoteKick::TargetCooldownMinutes = sConfigMgr->GetIntDefault("VoteKick.TargetCooldownMinutes", 30);
+        VoteKick::MuteMinutes = sConfigMgr->GetIntDefault("VoteKick.MuteMinutes", 10);
         VoteKick::NotifyGMs = sConfigMgr->GetBoolDefault("VoteKick.NotifyGMs", true);
 
         if (VoteKick::Enabled)

@@ -207,8 +207,9 @@ void PlayerbotHolder::HandlePlayerBotLoginCallback(PlayerbotLoginQueryHolder con
             out << "Failure: Bot manager not found for " << masterPlayer->GetName();
         }
         else
-        uint32 count = mgr ? mgr->GetPlayerbotsCount() : 0;
-        uint32 cls_count = mgr ? mgr->GetPlayerbotsCountByClass(bot->GetClass()) : 0;
+        {
+            uint32 count = mgr->GetPlayerbotsCount();
+            uint32 cls_count = mgr->GetPlayerbotsCountByClass(bot->GetClass());
             if (count >= sPlayerbotAIConfig->maxAddedBots)
             {
                 allowed = false;

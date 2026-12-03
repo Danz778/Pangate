@@ -57,7 +57,7 @@ namespace VoteKick
     uint32 CooldownMinutes = 120;
     uint32 TargetCooldownMinutes = 30;
     uint32 MuteMinutes = 10;
-    bool NotifyGMs = true;
+    bool NotifyGMsEnabled = true;
 
     uint32 UpdateTimer = 0;
 
@@ -180,7 +180,7 @@ namespace VoteKick
 
             Broadcast("|cFFFF0000[VoteKick]|r Vote passed. '" + targetName + "' muted for " + std::to_string(MuteMinutes) + " minute(s).");
 
-            if (NotifyGMs)
+            if (NotifyGMsEnabled)
                 NotifyGMs("|cFFFF0000[VoteKick]|r '" + targetName + "' (account " + std::to_string(accountId) + ", IP " + ip + ") muted by player vote.");
 
             return;
@@ -191,7 +191,7 @@ namespace VoteKick
 
         Broadcast("|cFFFF0000[VoteKick]|r Vote passed. Kicking '" + targetName + "'.");
 
-        if (NotifyGMs)
+        if (NotifyGMsEnabled)
             NotifyGMs("|cFFFF0000[VoteKick]|r '" + targetName + "' (account " + std::to_string(accountId) + ", IP " + ip + ") kicked by player vote.");
 
         target->GetSession()->KickPlayer();
@@ -471,7 +471,7 @@ public:
         VoteKick::CooldownMinutes = sConfigMgr->GetIntDefault("VoteKick.CooldownMinutes", 120);
         VoteKick::TargetCooldownMinutes = sConfigMgr->GetIntDefault("VoteKick.TargetCooldownMinutes", 30);
         VoteKick::MuteMinutes = sConfigMgr->GetIntDefault("VoteKick.MuteMinutes", 10);
-        VoteKick::NotifyGMs = sConfigMgr->GetBoolDefault("VoteKick.NotifyGMs", true);
+        VoteKick::NotifyGMsEnabled = sConfigMgr->GetBoolDefault("VoteKick.NotifyGMs", true);
 
         if (VoteKick::Enabled)
         {

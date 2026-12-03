@@ -21,7 +21,7 @@
 #include "AnticheatMgr.h"
 #include "Player.h"
 
-namespace Guardian
+namespace GuardianState
 {
     bool Enabled = false;
     uint32 CheckInterval = 10;      // detik
@@ -46,39 +46,39 @@ public:
 
     void OnStartup() override
     {
-        Guardian::Enabled = sConfigMgr->GetBoolDefault("Guardian.Enable", false);
-        Guardian::CheckInterval = sConfigMgr->GetIntDefault("Guardian.CheckInterval", 10);
-        Guardian::MaxReports = sConfigMgr->GetIntDefault("Guardian.MaxReports", 70);
-        Guardian::Action = sConfigMgr->GetIntDefault("Guardian.Action", 1);
-        Guardian::BanDuration = sConfigMgr->GetIntDefault("Guardian.BanDuration", 3600);
-        Guardian::NotifyGMs = sConfigMgr->GetBoolDefault("Guardian.NotifyGMs", true);
-        Guardian::LogPeakStats = sConfigMgr->GetBoolDefault("Guardian.LogPeakStats", false);
-        Guardian::PeakStatsInterval = sConfigMgr->GetIntDefault("Guardian.PeakStatsInterval", 60);
+        GuardianState::Enabled = sConfigMgr->GetBoolDefault("Guardian.Enable", false);
+        GuardianState::CheckInterval = sConfigMgr->GetIntDefault("Guardian.CheckInterval", 10);
+        GuardianState::MaxReports = sConfigMgr->GetIntDefault("Guardian.MaxReports", 70);
+        GuardianState::Action = sConfigMgr->GetIntDefault("Guardian.Action", 1);
+        GuardianState::BanDuration = sConfigMgr->GetIntDefault("Guardian.BanDuration", 3600);
+        GuardianState::NotifyGMs = sConfigMgr->GetBoolDefault("Guardian.NotifyGMs", true);
+        GuardianState::LogPeakStats = sConfigMgr->GetBoolDefault("Guardian.LogPeakStats", false);
+        GuardianState::PeakStatsInterval = sConfigMgr->GetIntDefault("Guardian.PeakStatsInterval", 60);
 
-        if (Guardian::Enabled)
+        if (GuardianState::Enabled)
         {
             TC_LOG_INFO("server.guardian", "Server Guardian enabled: check every %u s, max reports %u, action %u",
-                Guardian::CheckInterval, Guardian::MaxReports, Guardian::Action);
+                GuardianState::CheckInterval, GuardianState::MaxReports, GuardianState::Action);
         }
     }
 
     void OnUpdate(uint32 diff) override
     {
-        if (!Guardian::Enabled)
+        if (!GuardianState::Enabled)
             return;
 
-        Guardian::CheckTimer += diff;
-        if (Guardian::CheckTimer < Guardian::CheckInterval * 1000)
+        GuardianState::CheckTimer += diff;
+        if (GuardianState::CheckTimer < GuardianState::CheckInterval * 1000)
             return;
-        Guardian::CheckTimer = 0;
+        GuardianState::CheckTimer = 0;
 
         CheckPlayers();
 
-        Guardian::PeakTimer += diff;
-        if (Guardian::PeakTimer >= Guardian::PeakStatsInterval * 1000)
+        GuardianState::PeakTimer += diff;
+        if (GuardianState::PeakTimer >= GuardianState::PeakStatsInterval * 1000)
         {
-            Guardian::PeakTimer = 0;
-            if (Guardian::LogPeakStats)
+            GuardianState::PeakTimer = 0;
+            if (GuardianState::LogPeakStats)
             {
                 TC_LOG_INFO("server.guardian", "Players online: %u / %u, sessions: %u / %u",
                     sWorld->GetPlayerCount(), sWorld->GetMaxPlayerCount(),
@@ -106,13 +106,13 @@ private:
             ObjectGuid guid = player->GetGUID();
 
             {
-                std::lock_guard<std::mutex> alock(Guardian::Mutex);
-                if (Guardian::ActionedGuids.find(guid) != Guardian::ActionedGuids.end())
+                std::lock_guard<std::mutex> alock(GuardianState::Mutex);
+                if (GuardianState::ActionedGuids.find(guid) != GuardianState::ActionedGuids.end())
                     continue;
             }
 
             uint32 reports = sAnticheatMgr->GetTotalReports(guid);
-            if (reports < Guardian::MaxReports)
+            if (reports < GuardianState::MaxReports)
                 continue;
 
             TakeAction(player, reports);
@@ -128,39 +128,43 @@ private:
 
         // tandai sudah di-aksi supaya tidak spam log / kick berulang
         {
-            std::lock_guard<std::mutex> alock(Guardian::Mutex);
-            Guardian::ActionedGuids.insert(guid);
+            std::lock_guard<std::mutex> alock(GuardianState::Mutex);
+            GuardianState::ActionedGuids.insert(guid);
         }
 
         // audit ke world DB (guardian_log). source = SYSTEM karena ini otomatis dari core.
         std::string reason = "Anticheat reports: " + std::to_string(reports);
+        std::string escapedName = name;
+        std::string escapedReason = reason;
+        CharacterDatabase.EscapeString(escapedName);
+        CharacterDatabase.EscapeString(escapedReason);
         CharacterDatabase.PExecute(
             "INSERT INTO `guardian_log` (`guid`,`name`,`account`,`action`,`source`,`reports`,`reason`) "
             "VALUES (%u, '%s', %u, %u, 'SYSTEM', %u, '%s')",
             guid.GetCounter(),
-            CharacterDatabase.EscapeString(name).c_str(),
+            escapedName.c_str(),
             accountId,
-            Guardian::Action,
+            GuardianState::Action,
             reports,
-            CharacterDatabase.EscapeString(reason).c_str());
+            escapedReason.c_str());
 
         // notifikasi GM online
-        if (Guardian::NotifyGMs)
+        if (GuardianState::NotifyGMs)
             NotifyGMs(name, accountId, reports, ip);
 
         // eksekusi aksi
-        if (Guardian::Action >= 1)
+        if (GuardianState::Action >= 1)
         {
             TC_LOG_ERROR("server.guardian", "Kicking player %s (guid=%u, account=%u, ip=%s) due %u anticheat reports",
                 name.c_str(), guid.GetCounter(), accountId, ip.c_str(), reports);
             player->GetSession()->KickPlayer();
         }
 
-        if (Guardian::Action == 2)
+        if (GuardianState::Action == 2)
         {
-            sWorld->BanAccount(BAN_IP, ip, Guardian::BanDuration, reason, "Server Guardian");
+            sWorld->BanAccount(BAN_IP, ip, GuardianState::BanDuration, reason, "Server Guardian");
             TC_LOG_ERROR("server.guardian", "Banned IP %s for %u s due player %s (%u reports)",
-                ip.c_str(), Guardian::BanDuration, name.c_str(), reports);
+                ip.c_str(), GuardianState::BanDuration, name.c_str(), reports);
         }
     }
 
@@ -191,8 +195,8 @@ public:
     {
         // hapus tanda aksi saat logout biar relog bisa dicek ulang
         // (anticheat data biasanya sudah dihapus oleh AnticheatMgr di logout)
-        std::lock_guard<std::mutex> lock(Guardian::Mutex);
-        Guardian::ActionedGuids.erase(player->GetGUID());
+        std::lock_guard<std::mutex> lock(GuardianState::Mutex);
+        GuardianState::ActionedGuids.erase(player->GetGUID());
     }
 };
 

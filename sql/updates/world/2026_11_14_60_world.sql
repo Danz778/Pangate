@@ -1,3 +1,7 @@
+-- Rollback (note added with the port to this tree; restores the rows as they were before this file):
+--   UPDATE `quest_template_addon` SET `ExclusiveGroup`=0 WHERE `ID` IN (27384,27392);
+--   UPDATE `quest_template_addon` SET `PrevQuestID`=0, `ExclusiveGroup`=0 WHERE `ID` IN (27387,27388,27389);
+
 -- Eastern Plaguelands, "Rewriting the Battle of Darrowshire" (27383-27392): order and givers of the chain.
 --
 -- Sourced: the wiki's chain template ("Both of the following, in either order": 27384 and 27392 before 27385; "All of the

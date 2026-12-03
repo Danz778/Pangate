@@ -1,3 +1,9 @@
+-- Rollback (note added with the port to this tree; restores the rows as they were before this file):
+--   DELETE FROM `spell_script_names` WHERE `spell_id`=84252;
+--   UPDATE `creature_template` SET `ScriptName`='' WHERE `entry` IN (44451,45111,45112,45114);
+--   UPDATE `creature_template` SET `minlevel`=1, `maxlevel`=1 WHERE `entry` IN (45111,45112);
+--   DELETE FROM `creature_text` WHERE `CreatureID` IN (45111,45112);
+
 -- The Reckoning 27144: Sylvanas' scene with Koltira in Andorhal (zone_western_plaguelands.cpp)
 -- Sourced: 5.4.8 DBC 84252 The Reckoning: Force Phase (aura 261, phase 269 "Andorhal 05 - Andorhal Event"), 84208/84209/84218 Summon
 -- Sylvanas 45111 / Koltira 45112 / Portal to Undercity 45114 (SummonProperties 492, personal) at their spell_target_position spots,

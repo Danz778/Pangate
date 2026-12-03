@@ -1,3 +1,7 @@
+-- Rollback (note added with the port to this tree; restores the rows as they were before this file):
+--   DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceEntry` IN (84214,84219,84221);
+--   DELETE FROM `spell_script_names` WHERE `spell_id` IN (84214,84219,84221);
+
 -- Western Plaguelands, The Reckoning (27144): the camera's view pointed at the hall's ceiling.
 --
 --  * Sourced (5.4.8 DBC and the client's camera code): the Reckoning Event Camera's seats (Vehicle 1079, VehicleSeat 8465-8467)

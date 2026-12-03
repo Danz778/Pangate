@@ -9,7 +9,7 @@
  *   110016-110019  rename / change faction / change race / customize
  *
  * NOT in this file (they need a gossip menu / the donate-coin config, so they stay in their own scripts):
- *   110001-110004  Pandaria-Coins            -> wow_token_1 / _2 / _5 / _10   (wow_token.cpp)
+ *   110001-110004  Pandaria-Coins            -> wow_token_1 / _2 / _5 / _10   (wow_token.cpp, since removed)
  *   110100-110101  Profession Boost (+Minor) -> battle_pay_boost_profession / _small (battle_pay_items.cpp)
  *
  * Adding a new token = add one row to the tables below + one row in item_script_names

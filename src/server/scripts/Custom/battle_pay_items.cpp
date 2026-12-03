@@ -27,7 +27,7 @@
  *
  * battle_pay_pandaria_token_* (alex:272-297) is not ported: it needs the account
  * `vp` balance (Player::AddVirtualPointsCount), which this core does not have,
- * and no item in our DB uses it. Our coin tokens are wow_token_* (wow_token.cpp).
+ * and no item in our DB uses it. Our coin tokens are wow_token_* (wow_token.cpp, since removed).
  */
 
 #include "ScriptMgr.h"

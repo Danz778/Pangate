@@ -2179,7 +2179,6 @@ void AddBattlegroundScripts()
 
 #endif
 void AddSC_emo_teleporter();
-void AddSC_wow_token();
 void AddSC_custom_reward();
 void AddSC_Boost_Profession();
 void AddSC_custom_items();
@@ -2200,10 +2199,8 @@ void AddCustomScripts()
     /* This is where custom scripts should be added. */
     // #963: commented out in 1bdf4040 (2022-11-26) together with every custom script, because
     // dfe2399c (2022-10-29) had deleted the Custom/*.cpp files and these calls no longer linked.
-    // wow_token.cpp came back in c55a9421 (2023-02-08) but its call was never re-enabled.
 	
 	AddSC_emo_teleporter();
-    AddSC_wow_token();
     AddSC_battle_pay_items();
 	//AddSC_custom_reward();
 	AddSC_Boost_Profession();

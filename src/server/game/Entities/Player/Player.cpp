@@ -11381,47 +11381,6 @@ bool Player::IsValidPos(uint8 bag, uint8 slot, bool explicit_pos)
     return false;
 }
 
-uint64 Player::GetDonateTokens() const
-{
-    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BATTLEPAY_COINS);
-    stmt->setUInt32(0, GetSession()->GetAccountId());
-
-    PreparedQueryResult result_don = LoginDatabase.Query(stmt);
-
-    if (!result_don)
-        return 0;
-
-    Field* fields = result_don->Fetch();
-    uint64 balans = fields[0].GetUInt32();
-
-    return balans;
-}
-
-void Player::DestroyDonateTokenCount(uint64 count)
-{
-    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BATTLEPAY_DECREMENT_COINS);
-    stmt->setUInt32(0, count);
-    stmt->setUInt32(1, GetSession()->GetAccountId());    
-    LoginDatabase.Query(stmt);
-}
-
-void Player::AddDonateTokenCount(uint64 count)
-{
-    // add coins
-    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BATTLEPAY_INCREMENT_COINS);
-    stmt->setUInt32(0, count);
-    stmt->setUInt32(1, GetSession()->GetAccountId());    
-    LoginDatabase.Query(stmt);
-    
-    // Register the wow token
-    LoginDatabasePreparedStatement* stmt2 = LoginDatabase.GetPreparedStatement(LOGIN_INS_WOW_TOKEN);
-    stmt2->setUInt32(0, GetSession()->GetAccountId());
-    stmt2->setUInt32(1, GetGUID());
-    stmt2->setUInt32(2, realm.Id.Realm);
-    stmt2->setUInt32(3, (count / 10000));
-    LoginDatabase.Query(stmt2);
-}
-
 void Player::SendBattlePayMessage(std::string const& n)
 {
     std::ostringstream msg;

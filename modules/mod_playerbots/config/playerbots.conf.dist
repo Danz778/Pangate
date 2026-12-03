@@ -596,6 +596,23 @@ AiPlayerbot.FleeingEnabled = 1
 # default: 1 (enable)
 AiPlayerbot.MaintenanceCommand = 1
 
+# Per-step toggles for the maintenance command on ALT bots (a player's own characters).
+# A random bot always gets every step; an altbot only runs the steps enabled here.
+# Default: 1 (enabled)
+AiPlayerbot.AltMaintenanceBags = 1
+AiPlayerbot.AltMaintenanceFood = 1
+AiPlayerbot.AltMaintenanceReagents = 1
+AiPlayerbot.AltMaintenanceConsumables = 1
+AiPlayerbot.AltMaintenancePotions = 1
+AiPlayerbot.AltMaintenanceTalentTree = 1
+AiPlayerbot.AltMaintenancePet = 1
+AiPlayerbot.AltMaintenanceSkills = 1
+AiPlayerbot.AltMaintenanceClassSpells = 1
+AiPlayerbot.AltMaintenanceAvailableSpells = 1
+AiPlayerbot.AltMaintenanceMounts = 1
+AiPlayerbot.AltMaintenanceGlyphs = 1
+AiPlayerbot.AltMaintenanceGemsEnchants = 1
+
 # Enable/Disable autogear command, auto upgrade player bots gears, the quality is limited by AutoGearQualityLimit and AutoGearScoreLimit
 # default: 1 (enable)
 AiPlayerbot.AutoGearCommand = 1
@@ -611,6 +628,11 @@ AiPlayerbot.AutoGearQualityLimit = 3
 # Equips item level (not gearScore) limitation for auto gear command (0 = no limit)
 # default: 0 (no limit)
 AiPlayerbot.AutoGearScoreLimit = 0
+
+# Enable/Disable the "bis" autogear command (gear a bot for its tier/spec from the BiS tables,
+# falling back to a normal autogear when no BiS rows exist for the bot)
+# default: 0 (disable)
+AiPlayerbot.AutoGearBisCommand = 0
 
 # Enables/Disables bot cheating
 # Supported cheats:

@@ -21,6 +21,7 @@
 
 // Includes list
 void AddSC_mod_playerbots();
+void AddSC_mod_hunter_pet_vendor();
 
 
 #include "ModulesLoader.h"
@@ -30,5 +31,6 @@ void AddModulesScripts()
 {
     // Modules
         AddSC_mod_playerbots();
+        AddSC_mod_hunter_pet_vendor();
 
 }

@@ -75,6 +75,7 @@ enum eServiceAction : uint32
     SVC_TRIAL_RAID      = 12,
     SVC_TRIAL_XP        = 13,
     SVC_HUNTER_PET      = 14, // summon the hunter pet vendor (sells permanent pets)
+    SVC_TRANSMOG        = 15, // summon the transmogrification NPC
 };
 
 // Profession submenu uses its own sender so its actions (indexes into
@@ -410,6 +411,7 @@ Lokacii pandariq [] = // key = i & Key
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial Raid Buffs (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_RAID,   0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial XP Boost (1h)",   0, 0, 0, SVC_BASE + SVC_TRIAL_XP,     0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Summon Hunter Pet Vendor", 0, 0, 0, SVC_BASE + SVC_HUNTER_PET, 0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Summon Transmogrifier", 0, 0, 0, SVC_BASE + SVC_TRANSMOG, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_PROFESSIONS, ICON_MENU, "Open profession", 0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_BUFFS, ICON_MENU, "Buffs",       0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_CONSUMABLES, ICON_MENU, "Consumables", 0, 0, 0, 0, 0, 0, 0, 0},
@@ -444,6 +446,10 @@ constexpr uint32 TELEPORT_COST = 10000; // 1 gold in copper
 // creature_template entry created by mod_hunter_pet_vendor (data/sql/hunter_pet_vendor.sql).
 // Keep in sync if the module entry is changed.
 static constexpr uint32 HUNTER_PET_VENDOR_ENTRY = 900001;
+
+// Transmogrification NPC (src/server/scripts/World/transmog_scripts.cpp), created by
+// sql/updates/world/2026_12_05_00_world_teleporter_services.sql.
+static constexpr uint32 TRANSMOG_NPC_ENTRY = 190011;
 
 #define ARE_YOU_SURE	"Are you sure, that you want to go to "
 #define ERROR_COMBAT	"|cffff0000You are in combat|r"
@@ -498,6 +504,26 @@ uint32 Custom_GetText (uint32 menu, Player* pPlayer)
 uint32 Custom_LeafCost (uint32 i)
 {
     return pandariq[i].map >= SVC_BASE ? pandariq[i].cost : TELEPORT_COST;
+}
+
+// Despawn the player's teleporter companion and any earlier copy of `entry`, then
+// summon one fresh NPC for `duration`. Returns false if the summon failed.
+static bool SummonServiceNpc(Player* player, uint32 entry, Milliseconds duration)
+{
+    std::list<TempSummon*> summons;
+    player->GetSummons(summons, TELEPORTER_PET_ENTRY);
+    for (TempSummon* summon : summons)
+        summon->DespawnOrUnsummon();
+
+    summons.clear();
+    player->GetSummons(summons, entry);
+    for (TempSummon* summon : summons)
+        summon->DespawnOrUnsummon();
+
+    float x, y, z;
+    player->GetClosePoint(x, y, z, player->GetObjectSize(), 2.0f);
+    return player->SummonCreature(entry, x, y, z, player->GetOrientation(),
+        TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, duration) != nullptr;
 }
 
 // Service rows: pay the row cost, then apply the action. Repair charges the game's own durability cost.
@@ -620,25 +646,26 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
                 return;
             }
 
-            // Replace an earlier vendor summoned by this player instead of stacking them.
-            std::list<TempSummon*> summons;
-            pPlayer->GetSummons(summons, HUNTER_PET_VENDOR_ENTRY);
-            for (TempSummon* summon : summons)
-                summon->DespawnOrUnsummon();
-
-            float x, y, z;
-            pPlayer->GetClosePoint(x, y, z, pPlayer->GetObjectSize(), 2.0f);
-            if (pPlayer->SummonCreature(HUNTER_PET_VENDOR_ENTRY, x, y, z, pPlayer->GetOrientation(),
-                    TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 300000ms))
-            {
-                pPlayer->GetSession()->SendNotification("Hunter pet vendor summoned. Talk to it to buy a permanent pet.");
-            }
+            // Free, 60 seconds only. The teleporter companion is dismissed while the
+            // vendor is up, and the vendor replaces any earlier copy.
+            if (SummonServiceNpc(pPlayer, HUNTER_PET_VENDOR_ENTRY, 60000ms))
+                pPlayer->GetSession()->SendNotification("Hunter pet vendor summoned for 60 seconds. Talk to it to buy a permanent pet.");
             else
             {
                 if (pandariq[i].cost)
                     pPlayer->ModifyMoney(static_cast<int64>(pandariq[i].cost));
                 pPlayer->GetSession()->SendNotification("Failed to summon the hunter pet vendor.");
             }
+            break;
+        }
+        case SVC_TRANSMOG:
+        {
+            // Same pattern as the pet vendor: free summon, teleporter companion dismissed,
+            // and the NPC's own gossip menu handles the transmogrification.
+            if (SummonServiceNpc(pPlayer, TRANSMOG_NPC_ENTRY, 300000ms))
+                pPlayer->GetSession()->SendNotification("Transmogrifier summoned. Talk to it to change your gear appearance.");
+            else
+                pPlayer->GetSession()->SendNotification("Failed to summon the transmogrifier.");
             break;
         }
         default:

@@ -180,10 +180,16 @@ public:
 
             if (strncmp(paramStr, "player", limit) == 0)
                 sWorld->SetPlayerSecurityLimit(SEC_PLAYER);
-            else if (strncmp(paramStr, "moderator", limit) == 0)
-                sWorld->SetPlayerSecurityLimit(SEC_MODERATOR);
+            else if (strncmp(paramStr, "trialgm", limit) == 0 || strncmp(paramStr, "moderator", limit) == 0)
+                sWorld->SetPlayerSecurityLimit(SEC_TRIAL_GM);
+            else if (strncmp(paramStr, "juniorgm", limit) == 0)
+                sWorld->SetPlayerSecurityLimit(SEC_JUNIOR_GM);
             else if (strncmp(paramStr, "gamemaster", limit) == 0)
                 sWorld->SetPlayerSecurityLimit(SEC_GAMEMASTER);
+            else if (strncmp(paramStr, "seniorgm", limit) == 0)
+                sWorld->SetPlayerSecurityLimit(SEC_SENIOR_GM);
+            else if (strncmp(paramStr, "leadgm", limit) == 0)
+                sWorld->SetPlayerSecurityLimit(SEC_LEAD_GM);
             else if (strncmp(paramStr, "administrator", limit) == 0)
                 sWorld->SetPlayerSecurityLimit(SEC_ADMINISTRATOR);
             else if (strncmp(paramStr, "reset", limit) == 0)
@@ -209,11 +215,20 @@ public:
             case SEC_PLAYER:
                 secName = "Player";
                 break;
-            case SEC_MODERATOR:
-                secName = "Moderator";
+            case SEC_TRIAL_GM:
+                secName = "Trial GM";
+                break;
+            case SEC_JUNIOR_GM:
+                secName = "Junior GM";
                 break;
             case SEC_GAMEMASTER:
                 secName = "Gamemaster";
+                break;
+            case SEC_SENIOR_GM:
+                secName = "Senior GM";
+                break;
+            case SEC_LEAD_GM:
+                secName = "Lead GM";
                 break;
             case SEC_ADMINISTRATOR:
                 secName = "Administrator";

@@ -186,7 +186,7 @@ void RealmList::UpdateRealms(boost::system::error_code const& error)
             RealmHandle id{ realmId };
 
             UpdateRealm(id, build, name, externalAddress->address(), localAddress->address(), localSubmask->address(), port, icon, flag,
-                timezone, (allowedSecurityLevel <= SEC_ADMINISTRATOR ? AccountTypes(allowedSecurityLevel) : SEC_ADMINISTRATOR), pop);            
+                timezone, (allowedSecurityLevel <= SEC_CONSOLE ? AccountTypes(allowedSecurityLevel) : SEC_CONSOLE), pop);
             if (!existingRealms.count(id))
             {
                 TC_LOG_INFO("server.authserver", "Added realm \"%s\" at %s:%u.", name.c_str(), externalAddressString.c_str(), port);

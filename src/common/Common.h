@@ -92,10 +92,14 @@ enum TimeConstants : uint32
 enum AccountTypes
 {
     SEC_PLAYER          = 0,
-    SEC_MODERATOR       = 1,
-    SEC_GAMEMASTER      = 2,
-    SEC_ADMINISTRATOR   = 3,
-    SEC_CONSOLE         = 4,    // must be always last in list, accounts must have less security level always also
+    SEC_TRIAL_GM        = 1,
+    SEC_MODERATOR       = SEC_TRIAL_GM,    // legacy alias for the rank 1 (Trial GM) threshold
+    SEC_JUNIOR_GM       = 2,
+    SEC_GAMEMASTER      = 3,
+    SEC_SENIOR_GM       = 4,
+    SEC_LEAD_GM         = 5,
+    SEC_ADMINISTRATOR   = 6,
+    SEC_CONSOLE         = 7,    // must be always last in list, accounts must have less security level always also
 };
 
 enum LocaleConstant : uint8

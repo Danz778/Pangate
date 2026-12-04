@@ -118,18 +118,21 @@ public:
 
     static void SendGMInGame(ChatHandler* handler, AccountTypes sec, std::string const& name)
     {
+        // Rank order: 0 player, 1 Trial GM, 2 Junior GM, 3 Gamemaster,
+        // 4 Senior GM, 5 Lead GM, 6 Administrator. The string IDs keep their
+        // legacy names; their world DB text is set by the rank-name update.
         static std::vector<int32> const stringID =
         {
-            -1, -1, -1,
-            LANG_ICORE_ACC_MODERATOR,
-            LANG_ICORE_ACC_BANMASTER,
-            LANG_ICORE_ACC_EVENTMASTER,
-            LANG_ICORE_ACC_GAMEMASTER,
-            LANG_ICORE_ACC_DEVELOPER,
-            LANG_ICORE_ACC_ADMINISTRATOR,
+            -1,
+            LANG_ICORE_ACC_MODERATOR,       // Trial GM
+            LANG_ICORE_ACC_BANMASTER,       // Junior GM
+            LANG_ICORE_ACC_EVENTMASTER,     // Gamemaster
+            LANG_ICORE_ACC_GAMEMASTER,      // Senior GM
+            LANG_ICORE_ACC_DEVELOPER,       // Lead GM
+            LANG_ICORE_ACC_ADMINISTRATOR,   // Administrator
         };
 
-        if (sec < SEC_MODERATOR || sec > SEC_ADMINISTRATOR)
+        if (sec < SEC_TRIAL_GM || sec > SEC_ADMINISTRATOR)
             return;
 
         std::string type = handler->GetTrinityString(stringID[sec]);
@@ -146,12 +149,13 @@ public:
         for (HashMapHolder<Player>::MapType::const_iterator itr = m.begin(); itr != m.end(); ++itr)
         {
             AccountTypes itr_sec = itr->second->GetSession()->GetSecurity();
-            if ((itr->second->IsGameMaster() || (itr_sec > SEC_MODERATOR && itr_sec <= AccountTypes(sWorld->getIntConfig(CONFIG_GM_LEVEL_IN_GM_LIST)))))
+            if ((itr->second->IsGameMaster() || (itr_sec >= SEC_TRIAL_GM && itr_sec <= AccountTypes(sWorld->getIntConfig(CONFIG_GM_LEVEL_IN_GM_LIST)))))
             {
                 if (handler->GetSession() && !itr->second->IsVisibleGloballyFor(handler->GetSession()->GetPlayer()))
                     continue;
 
-                if (!handler->GetSession() && !itr->second->IsVisible() && itr_sec > handler->GetSession()->GetSecurity())
+                AccountTypes handlerSec = handler->GetSession() ? handler->GetSession()->GetSecurity() : SEC_CONSOLE;
+                if (!handler->GetSession() && !itr->second->IsVisible() && itr_sec > handlerSec)
                     continue;
 
                 if (first)

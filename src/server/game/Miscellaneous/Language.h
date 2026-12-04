@@ -1371,12 +1371,13 @@ enum TrinityStrings
     // icore chat GM tag
     LANG_ICORE_ACC_STREAMER                 = 11014,
     LANG_ICORE_ACC_AT                       = 11015,
-    LANG_ICORE_ACC_MODERATOR                = 11016,
-    LANG_ICORE_ACC_BANMASTER                = 11017,
-    LANG_ICORE_ACC_EVENTMASTER              = 11018,
-    LANG_ICORE_ACC_GAMEMASTER               = 11019,
-    LANG_ICORE_ACC_DEVELOPER                = 11020,
-    LANG_ICORE_ACC_ADMINISTRATOR            = 11021,
+    // Legacy ids; world DB text now shows the 7-level rank names.
+    LANG_ICORE_ACC_MODERATOR                = 11016,    // Trial GM
+    LANG_ICORE_ACC_BANMASTER                = 11017,    // Junior GM
+    LANG_ICORE_ACC_EVENTMASTER              = 11018,    // Gamemaster
+    LANG_ICORE_ACC_GAMEMASTER               = 11019,    // Senior GM
+    LANG_ICORE_ACC_DEVELOPER                = 11020,    // Lead GM
+    LANG_ICORE_ACC_ADMINISTRATOR            = 11021,    // Administrator
 
     LANG_ANNOUNCE_ACCOUNT_BANNED            = 11022,
     LANG_ANNOUNCE_CHARACTER_BANNED          = 11023,

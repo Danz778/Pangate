@@ -206,7 +206,7 @@ void AccountInfo::LoadResult(Field* fields)
     IsLockedToIP = fields[2].GetBool();
     LastIP = fields[3].GetString();
     uint8 secLevel = fields[4].GetUInt8();
-    SecurityLevel = (secLevel <= SEC_ADMINISTRATOR ? AccountTypes(secLevel) : SEC_ADMINISTRATOR);
+    SecurityLevel = (secLevel <= SEC_CONSOLE ? AccountTypes(secLevel) : SEC_CONSOLE);
     //SecurityLevel = AccountTypes(fields[4].GetUInt8());
     v = fields[5].GetString();
     s = fields[6].GetString();

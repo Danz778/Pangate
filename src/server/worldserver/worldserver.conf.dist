@@ -971,9 +971,9 @@ RecruitAFriend.MaxDifference = 4
 
 #
 #    InstantLogout
-#        Enable or disable instant logout for security level (0..8) or higher
+#        Enable or disable instant logout for security level (0..7) or higher
 #        (NOT in combat/while dueling/while falling)
-#        Default: 1 (Mods/GMs/Admins)
+#        Default: 1 (Trial GM and above)
 #
 
 InstantLogout = 1
@@ -981,13 +981,16 @@ InstantLogout = 1
 #
 #    DisableWaterBreath
 #        Description: Required security level for water breathing.
-#        Default:     4  - (Disabled)
+#        Default:     7  - (Disabled, console only)
 #                     0  - (Enabled, Everyone)
-#                     1  - (Enabled, Mods/GMs/Admins)
-#                     2  - (Enabled, GMs/Admins)
-#                     3  - (Enabled, Admins)
+#                     1  - (Enabled, Trial GM+)
+#                     2  - (Enabled, Junior GM+)
+#                     3  - (Enabled, Gamemaster+)
+#                     4  - (Enabled, Senior GM+)
+#                     5  - (Enabled, Lead GM+)
+#                     6  - (Enabled, Administrator+)
 
-DisableWaterBreath = 4
+DisableWaterBreath = 7
 
 #   Server.Auto.RestartHour
 #        Description: Hour of the day when the server restarts.
@@ -2085,22 +2088,28 @@ GM.WhisperingTo = 2
 #
 #    GM.InGMList.Level
 #        Description: Maximum GM level shown in GM list (if enabled) in non-GM state (.gm off).
-#        Default:     3 - (Anyone)
+#        Default:     6 - (Anyone, all in-game ranks)
 #                     0 - (Only players)
-#                     1 - (Only moderators)
-#                     2 - (Only gamemasters)
+#                     1 - (Only Trial GM)
+#                     2 - (Only Junior GM)
+#                     3 - (Only Gamemaster)
+#                     4 - (Only Senior GM)
+#                     5 - (Only Lead GM)
 
-GM.InGMList.Level = 3
+GM.InGMList.Level = 6
 
 #
 #    GM.InWhoList.Level
 #        Description: Max GM level showed in who list (if visible).
-#        Default:     3 - (Anyone)
+#        Default:     6 - (Anyone, all in-game ranks)
 #                     0 - (Only players)
-#                     1 - (Only moderators)
-#                     2 - (Only gamemasters)
+#                     1 - (Only Trial GM)
+#                     2 - (Only Junior GM)
+#                     3 - (Only Gamemaster)
+#                     4 - (Only Senior GM)
+#                     5 - (Only Lead GM)
 
-GM.InWhoList.Level = 3
+GM.InWhoList.Level = 6
 
 #
 #    GM.StartLevel
@@ -2976,9 +2985,9 @@ Ra.Port = 3443
 #
 #    Ra.MinLevel
 #        Description: Required security level to use the remote console.
-#        Default:     3
+#        Default:     6 (Administrator)
 
-Ra.MinLevel = 3
+Ra.MinLevel = 6
 
 #
 #    SOAP.Enable

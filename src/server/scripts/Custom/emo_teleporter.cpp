@@ -74,7 +74,7 @@ enum eServiceAction : uint32
     SVC_TRIAL_FLASHS    = 11, // 9, 10 reserved
     SVC_TRIAL_RAID      = 12,
     SVC_TRIAL_XP        = 13,
-    SVC_HUNTER_PET      = 14, // summon temporary hunter pet
+    SVC_HUNTER_PET      = 14, // summon the hunter pet vendor (sells permanent pets)
 };
 
 // Profession submenu uses its own sender so its actions (indexes into
@@ -409,7 +409,7 @@ Lokacii pandariq [] = // key = i & Key
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial Flasks & Well Fed (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_FLASHS, 0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial Raid Buffs (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_RAID,   0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial XP Boost (1h)",   0, 0, 0, SVC_BASE + SVC_TRIAL_XP,     0, 0, 0, 0},
-    {MENU_SERVICES, 0, ICON_SERVICE, "Summon Hunter Pet", 10000, 0, 0, SVC_BASE + SVC_HUNTER_PET, 0, 0, 0, 0},
+    {MENU_SERVICES, 0, ICON_SERVICE, "Summon Hunter Pet Vendor", 0, 0, 0, SVC_BASE + SVC_HUNTER_PET, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_PROFESSIONS, ICON_MENU, "Open profession", 0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_BUFFS, ICON_MENU, "Buffs",       0, 0, 0, 0, 0, 0, 0, 0},
     {MENU_SERVICES, MENU_SERVICES_CONSUMABLES, ICON_MENU, "Consumables", 0, 0, 0, 0, 0, 0, 0, 0},
@@ -440,6 +440,10 @@ enum eEnums
 };
 
 constexpr uint32 TELEPORT_COST = 10000; // 1 gold in copper
+
+// creature_template entry created by mod_hunter_pet_vendor (data/sql/hunter_pet_vendor.sql).
+// Keep in sync if the module entry is changed.
+static constexpr uint32 HUNTER_PET_VENDOR_ENTRY = 900001;
 
 #define ARE_YOU_SURE	"Are you sure, that you want to go to "
 #define ERROR_COMBAT	"|cffff0000You are in combat|r"
@@ -606,45 +610,35 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
         }
         case SVC_HUNTER_PET:
         {
-            // Temporary hunter pet: like the teleporter pet, a timed summon owned by the hunter player.
-            // Entry list must be filled with valid tameable hunter pet creature entries for the world DB.
+            // Bring the hunter pet vendor to the player. The vendor's own gossip menu
+            // handles pet selection and payment, and creates a permanent hunter pet.
             if (pPlayer->GetClass() != CLASS_HUNTER)
             {
-                pPlayer->GetSession()->SendNotification("Only hunters can summon hunter pets.");
-                return;
-            }
-            if (pPlayer->IsInCombat())
-            {
-                pPlayer->GetSession()->SendNotification("%s", ERROR_COMBAT);
-                return;
-            }
-            if (!pPlayer->HasEnoughMoney(static_cast<uint64>(pandariq[i].cost)))
-            {
-                pPlayer->GetSession()->SendNotification("%s", ERROR_NO_GOLD);
-                return;
-            }
-            pPlayer->ModifyMoney(-static_cast<int64>(pandariq[i].cost));
-
-            static const uint32 hunterPetTempSummonEntries[] =
-            {
-                18879, // Wolf - replace with a valid tameable hunter pet creature entry
-                2345,  // Boar - replace with a valid tameable hunter pet creature entry
-                3456,  // Bear - replace with a valid tameable hunter pet creature entry
-            };
-            constexpr uint32 hunterPetTempSummonCount =
-                (uint32)(sizeof(hunterPetTempSummonEntries) / sizeof(hunterPetTempSummonEntries[0]));
-            if (hunterPetTempSummonCount == 0)
-            {
-                pPlayer->GetSession()->SendNotification("No hunter pets available for summoning.");
+                pPlayer->GetSession()->SendNotification("Only hunters can use the hunter pet vendor.");
+                if (pandariq[i].cost)
+                    pPlayer->ModifyMoney(static_cast<int64>(pandariq[i].cost));
                 return;
             }
 
-            uint32 petEntry = hunterPetTempSummonEntries[urand(0, (int)hunterPetTempSummonCount - 1)];
-            Pet* pet = pPlayer->SummonPet(petEntry, pPlayer->GetPositionX(), pPlayer->GetPositionY(), pPlayer->GetPositionZ(), pPlayer->GetOrientation(), 3600000);
-            if (pet)
-                pPlayer->GetSession()->SendNotification("Hunter pet summoned.");
+            // Replace an earlier vendor summoned by this player instead of stacking them.
+            std::list<TempSummon*> summons;
+            pPlayer->GetSummons(summons, HUNTER_PET_VENDOR_ENTRY);
+            for (TempSummon* summon : summons)
+                summon->DespawnOrUnsummon();
+
+            float x, y, z;
+            pPlayer->GetClosePoint(x, y, z, pPlayer->GetObjectSize(), 2.0f);
+            if (pPlayer->SummonCreature(HUNTER_PET_VENDOR_ENTRY, x, y, z, pPlayer->GetOrientation(),
+                    TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 300000ms))
+            {
+                pPlayer->GetSession()->SendNotification("Hunter pet vendor summoned. Talk to it to buy a permanent pet.");
+            }
             else
-                pPlayer->GetSession()->SendNotification("Failed to summon hunter pet.");
+            {
+                if (pandariq[i].cost)
+                    pPlayer->ModifyMoney(static_cast<int64>(pandariq[i].cost));
+                pPlayer->GetSession()->SendNotification("Failed to summon the hunter pet vendor.");
+            }
             break;
         }
         default:

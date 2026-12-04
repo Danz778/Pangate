@@ -134,10 +134,11 @@ AiPlayerbot.DisabledWithoutRealPlayerLogoutDelay = 300
 #
 
 # Maximum number of bots added by one account
-AiPlayerbot.MaxAddedBots = 40
+AiPlayerbot.MaxAddedBots = 2
 
 # Maximum number of bots per class added by one account
-AiPlayerbot.MaxAddedBotsPerClass = 40
+# Kept at 1 so a player's two added bots are always different classes.
+AiPlayerbot.MaxAddedBotsPerClass = 1
 
 # Enable/Disable create bot by addclass command (0 = GM only, 1 = enable)
 # default: 1 (enable)

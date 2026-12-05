@@ -524,8 +524,6 @@ public:
             // A player standing on the balance pole is safe from the curse pools below; the curse
             // itself is applied by AreaTrigger_at_bassin_curse when the player enters/leaves a pool.
         }
-
-        void PassengerRemoved(Unit* /*who*/, int8 /*seatId*/, bool /*applied*/) override { }
     };
 
     CreatureAI* GetAI(Creature* creature) const override

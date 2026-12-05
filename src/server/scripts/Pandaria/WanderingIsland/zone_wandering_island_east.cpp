@@ -21,6 +21,7 @@
 #include "ScriptedEscortAI.h"
 #include "SpellScript.h"
 #include "Vehicle.h"
+#include "CombatAI.h"
 
 class AreaTrigger_at_bassin_curse : public AreaTriggerScript
 {
@@ -509,6 +510,91 @@ class npc_nourished_yak : public CreatureScript
         }
 };
 
+class npc_wi_balance_pole : public CreatureScript
+{
+public:
+    npc_wi_balance_pole() : CreatureScript("npc_wi_balance_pole") { }
+
+    struct npc_wi_balance_poleAI : public VehicleAI
+    {
+        npc_wi_balance_poleAI(Creature* creature) : VehicleAI(creature) { }
+
+        void PassengerBoarded(Unit* who, int8 /*seatId*/, bool /*applied*/) override
+        {
+            // A player standing on the balance pole is safe from the curse pools below; the curse
+            // itself is applied by AreaTrigger_at_bassin_curse when the player enters/leaves a pool.
+        }
+
+        void PassengerRemoved(Unit* /*who*/, int8 /*seatId*/, bool /*applied*/) override { }
+    };
+
+    CreatureAI* GetAI(Creature* creature) const override
+    {
+        return new npc_wi_balance_poleAI(creature);
+    }
+};
+
+enum eFeFengFirethief
+{
+    SPELL_SHOOT               = 127940,  // "Shoot" - 2.5 s cast, 20 yd, school damage on the target
+    SPELL_SHOOT_ALL_FIREWORKS = 109104,  // 2 s aura on the caster that triggers 109103 on its target
+    EVENT_SHOOT               = 1,
+    EVENT_SHOOT_ALL_FIREWORKS = 2
+};
+
+class npc_fe_feng_firethief : public CreatureScript
+{
+public:
+    npc_fe_feng_firethief() : CreatureScript("npc_fe_feng_firethief") { }
+
+    struct npc_fe_feng_firethiefAI : public ScriptedAI
+    {
+        npc_fe_feng_firethiefAI(Creature* creature) : ScriptedAI(creature) { }
+
+        EventMap events;
+
+        void JustEngagedWith(Unit* /*who*/) override
+        {
+            events.ScheduleEvent(EVENT_SHOOT, 3000);
+            events.ScheduleEvent(EVENT_SHOOT_ALL_FIREWORKS, 10000);
+        }
+
+        void UpdateAI(uint32 diff) override
+        {
+            if (!UpdateVictim())
+                return;
+
+            events.Update(diff);
+
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                return;
+
+            if (uint32 eventId = events.ExecuteEvent())
+            {
+                switch (eventId)
+                {
+                    case EVENT_SHOOT:
+                        if (Unit* victim = me->GetVictim())
+                            DoCast(victim, SPELL_SHOOT);
+                        events.ScheduleEvent(EVENT_SHOOT, 3000);
+                        break;
+                    case EVENT_SHOOT_ALL_FIREWORKS:
+                        DoCast(me, SPELL_SHOOT_ALL_FIREWORKS);
+                        events.ScheduleEvent(EVENT_SHOOT_ALL_FIREWORKS, 10000);
+                        break;
+                }
+            }
+
+            DoMeleeAttackIfReady();
+        }
+    };
+
+    CreatureAI* GetAI(Creature* creature) const override
+    {
+        return new npc_fe_feng_firethiefAI(creature);
+    }
+};
+
 void AddSC_wandering_island_east()
 {
     new AreaTrigger_at_bassin_curse();
@@ -518,4 +604,6 @@ void AddSC_wandering_island_east()
     new aura_script<spell_shu_benediction>("spell_shu_benediction");
     new spell_grab_carriage();
     new npc_nourished_yak();
+    new npc_wi_balance_pole();
+    new npc_fe_feng_firethief();
 }

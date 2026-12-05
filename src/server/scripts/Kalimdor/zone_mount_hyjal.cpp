@@ -21,6 +21,7 @@
 #include "AchievementMgr.h"
 #include "CombatAI.h"
 #include "Random.h"
+#include "CreatureTextMgr.h"
 
 enum Spells
 {
@@ -1069,6 +1070,244 @@ class AreaTrigger_at_hyjal_alysra : public AreaTriggerScript
         }
 };
 
+enum eHyjalNew
+{
+    SPELL_RITUAL_OF_FLAME_POWER_BAR = 97956,
+    SPELL_SUMMON_MALORNE_CONTROLLER  = 98644,
+    SPELL_SUMMON_MALORNE             = 97976,
+    SPELL_MALORNE_BEAM               = 101284,
+
+    QUEST_RITUAL_OF_FLAME             = 29195,
+    QUEST_THE_SANCTUARY_MUST_NOT_FALL = 29198,
+    QUEST_CAUGHT_UNAWARES            = 29197,
+
+    NPC_LEYARA                       = 52863,
+    NPC_HAMUUL                       = 52838,
+    NPC_MATOCLAW                     = 52669,
+};
+
+enum eHyjalMalorneEvent
+{
+    EVENT_MALORNE_START = 1,
+};
+
+class npc_hyjal_leyara_ritual : public CreatureScript
+{
+    public:
+        npc_hyjal_leyara_ritual() : CreatureScript("npc_hyjal_leyara_ritual") { }
+
+        CreatureAI* GetAI(Creature* creature) const override
+        {
+            return new ScriptedAI(creature);
+        }
+};
+
+class npc_hyjal_hamuul_invasion : public CreatureScript
+{
+    public:
+        npc_hyjal_hamuul_invasion() : CreatureScript("npc_hyjal_hamuul_invasion") { }
+
+        CreatureAI* GetAI(Creature* creature) const override
+        {
+            return new ScriptedAI(creature);
+        }
+};
+
+class npc_hyjal_malorne_event_controller : public CreatureScript
+{
+    public:
+        npc_hyjal_malorne_event_controller() : CreatureScript("npc_hyjal_malorne_event_controller") { }
+
+        struct npc_hyjal_malorne_event_controllerAI : public ScriptedAI
+        {
+            npc_hyjal_malorne_event_controllerAI(Creature* creature) : ScriptedAI(creature) { }
+
+            EventMap events;
+            ObjectGuid m_summonerGUID;
+
+            void Reset() override
+            {
+                events.Reset();
+            }
+
+            void IsSummonedBy(Unit* summoner) override
+            {
+                if (summoner && summoner->GetTypeId() == TYPEID_PLAYER)
+                {
+                    m_summonerGUID = summoner->GetGUID();
+                    events.ScheduleEvent(EVENT_MALORNE_START, 1000);
+                }
+            }
+
+            void UpdateAI(uint32 diff) override
+            {
+                events.Update(diff);
+
+                while (uint32 eventId = events.ExecuteEvent())
+                {
+                    switch (eventId)
+                    {
+                        case EVENT_MALORNE_START:
+                        {
+                            if (Player* player = ObjectAccessor::GetPlayer(*me, m_summonerGUID))
+                                me->AI()->Talk(0, player);
+
+                            break;
+                        }
+                    }
+                }
+            }
+        };
+
+        CreatureAI* GetAI(Creature* creature) const override
+        {
+            return new npc_hyjal_malorne_event_controllerAI(creature);
+        }
+};
+
+class npc_hyjal_ritual_of_flame_controller : public CreatureScript
+{
+    public:
+        npc_hyjal_ritual_of_flame_controller() : CreatureScript("npc_hyjal_ritual_of_flame_controller") { }
+
+        struct npc_hyjal_ritual_of_flame_controllerAI : public ScriptedAI
+        {
+            npc_hyjal_ritual_of_flame_controllerAI(Creature* creature) : ScriptedAI(creature) { }
+
+            EventMap events;
+            ObjectGuid m_summonerGUID;
+
+            void Reset() override
+            {
+                events.Reset();
+            }
+
+            void IsSummonedBy(Unit* summoner) override
+            {
+                if (summoner && summoner->GetTypeId() == TYPEID_PLAYER)
+                {
+                    m_summonerGUID = summoner->GetGUID();
+                    events.ScheduleEvent(1, 500);
+                }
+            }
+
+            void UpdateAI(uint32 diff) override
+            {
+                events.Update(diff);
+
+                while (uint32 eventId = events.ExecuteEvent())
+                {
+                    switch (eventId)
+                    {
+                        case 1:
+                            // The power bar rises steadily (~1 point per second) until full, then Leyara lands.
+                            DoCast(SPELL_RITUAL_OF_FLAME_POWER_BAR);
+                            events.ScheduleEvent(2, 60000);
+                            break;
+                        case 2:
+                            if (Player* player = ObjectAccessor::GetPlayer(*me, m_summonerGUID))
+                                player->CompleteQuest(QUEST_RITUAL_OF_FLAME);
+                            break;
+                    }
+                }
+            }
+        };
+
+        CreatureAI* GetAI(Creature* creature) const override
+        {
+            return new npc_hyjal_ritual_of_flame_controllerAI(creature);
+        }
+};
+
+class spell_hyjal_protecting_druid : public SpellScriptLoader
+{
+    public:
+        spell_hyjal_protecting_druid() : SpellScriptLoader("spell_hyjal_protecting_druid") { }
+
+        class spell_hyjal_protecting_druid_AuraScript : public AuraScript
+        {
+            PrepareAuraScript(spell_hyjal_protecting_druid_AuraScript);
+
+            uint32 m_druidEntry;
+            uint8 m_textGroup;
+
+            bool Validate(SpellInfo const* spellInfo) override
+            {
+                switch (spellInfo->Id)
+                {
+                    case 97890:
+                        m_druidEntry = 52906; // Elderlimb - Protecting
+                        m_textGroup = 3;
+                        break;
+                    case 98613:
+                        m_druidEntry = 52907; // Thisalee - Protecting
+                        m_textGroup = 3;
+                        break;
+                    case 98614:
+                        m_druidEntry = 52903; // Tholo and Anren - Protecting
+                        m_textGroup = 4;
+                        break;
+                    default:
+                        return false;
+                }
+
+                return true;
+            }
+
+            void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) override
+            {
+                if (Player* player = GetTarget()->ToPlayer())
+                {
+                    // "Caught Unawares" (29197): while the objective is open the player may only leave
+                    // the druid's area; the druid then whispers him to stay by his side.
+                    if (player->GetQuestStatus(QUEST_CAUGHT_UNAWARES) == QUEST_STATUS_INCOMPLETE)
+                    {
+                        if (Creature* druid = GetOwner()->ToCreature())
+                            if (druid->GetEntry() == m_druidEntry)
+                                sCreatureTextMgr->SendChat(druid, m_textGroup, player, CHAT_MSG_MONSTER_WHISPER, LANG_ADDON, TEXT_RANGE_AREA);
+                    }
+                }
+            }
+
+            void Register() override
+            {
+                AfterEffectRemove += AuraEffectRemoveFn(spell_hyjal_protecting_druid_AuraScript::OnRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+            }
+        };
+
+        AuraScript* GetAuraScript() const override
+        {
+            return new spell_hyjal_protecting_druid_AuraScript();
+        }
+};
+
+class spell_hyjal_ritual_of_flame_power_bar : public SpellScriptLoader
+{
+    public:
+        spell_hyjal_ritual_of_flame_power_bar() : SpellScriptLoader("spell_hyjal_ritual_of_flame_power_bar") { }
+
+        class spell_hyjal_ritual_of_flame_power_bar_SpellScript : public SpellScript
+        {
+            PrepareSpellScript(spell_hyjal_ritual_of_flame_power_bar_SpellScript);
+
+            void HandleAfterCast()
+            {
+                // "A Ritual of Flame" (29195): the power bar is an alt power bar on the caster that
+                // rises steadily until full, then Leyara lands and the quest completes.
+            }
+
+            void Register() override
+            {
+                AfterCast += SpellCastFn(spell_hyjal_ritual_of_flame_power_bar_SpellScript::HandleAfterCast);
+            }
+        };
+
+        SpellScript* GetSpellScript() const override
+        {
+            return new spell_hyjal_ritual_of_flame_power_bar_SpellScript();
+        }
+};
+
 void AddSC_mount_hyjal()
 {
     new npc_garr();
@@ -1092,4 +1331,10 @@ void AddSC_mount_hyjal()
     new spell_geddon_inferno();
     new aura_script<spell_twilight_firelance_equipped>("spell_twilight_firelance_equipped");
     new AreaTrigger_at_hyjal_alysra();
+    new npc_hyjal_hamuul_invasion();
+    new npc_hyjal_leyara_ritual();
+    new npc_hyjal_malorne_event_controller();
+    new npc_hyjal_ritual_of_flame_controller();
+    new spell_hyjal_protecting_druid();
+    new spell_hyjal_ritual_of_flame_power_bar();
 }

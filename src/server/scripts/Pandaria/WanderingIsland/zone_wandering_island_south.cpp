@@ -1128,6 +1128,24 @@ class npc_shang_xi_choose_faction : public CreatureScript
         }
 };
 
+class npc_huojin_monk_balanced : public CreatureScript
+{
+public:
+    npc_huojin_monk_balanced() : CreatureScript("npc_huojin_monk_balanced") { }
+
+    bool OnQuestAccept(Player* player, Creature* creature, Quest const* quest) override
+    {
+        if (quest && quest->GetQuestId() == 29784 && creature->AI())
+            creature->AI()->Talk(0, player);
+        return true;
+    }
+
+    CreatureAI* GetAI(Creature* creature) const override
+    {
+        return new ScriptedAI(creature);
+    }
+};
+
 void AddSC_wandering_island_south()
 {
     new AreaTrigger_at_mandori();
@@ -1142,4 +1160,5 @@ void AddSC_wandering_island_south()
     new npc_ji_end_event();
     new npc_shen_healer();
     new npc_shang_xi_choose_faction();
+    new npc_huojin_monk_balanced();
 }

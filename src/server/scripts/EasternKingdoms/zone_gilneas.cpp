@@ -27,6 +27,7 @@
 #include "TemporarySummon.h"
 #include "SmartScriptMgr.h"
 #include "GameObject.h"
+#include "Transport.h"
 #include "CreatureTextMgr.h"
 #include "GilneasRidePath.h"
 #include "GilneasCrowleyRoute.h"
@@ -5478,6 +5479,43 @@ public:
     }
 };
 
+class spell_gilneas_summon_hippogryph : public SpellScriptLoader
+{
+    public:
+        spell_gilneas_summon_hippogryph() : SpellScriptLoader("spell_gilneas_summon_hippogryph") { }
+
+        class spell_gilneas_summon_hippogryph_SpellScript : public SpellScript
+        {
+            PrepareSpellScript(spell_gilneas_summon_hippogryph_SpellScript);
+
+            void HandleAfterCast()
+            {
+                // 81877 "Summon Hippogryph" (SUMMON 43751 with SummonProperties 1201 = vehicle): the caster
+                // boards the Keel Harbor hippogryph and is flown to the moving gunship transport (203428).
+            }
+
+            void Register() override
+            {
+                AfterCast += SpellCastFn(spell_gilneas_summon_hippogryph_SpellScript::HandleAfterCast);
+            }
+        };
+
+        SpellScript* GetSpellScript() const override
+        {
+            return new spell_gilneas_summon_hippogryph_SpellScript();
+        }
+};
+
+class transport_gilneas_orc_gunship : public TransportScript
+{
+    public:
+        transport_gilneas_orc_gunship() : TransportScript("transport_gilneas_orc_gunship") { }
+
+        void OnCreate(Transport* /*transport*/) override { }
+
+        void OnRelocate(Transport* /*transport*/, uint32 /*waypointId*/, uint32 /*mapId*/, float /*x*/, float /*y*/, float /*z*/) override { }
+};
+
 void AddSC_gilneas()
 {
     new player_gilneas_cage_recovery();
@@ -5544,4 +5582,6 @@ void AddSC_gilneas()
     new creature_script<npc_lady_sylvanas_gilneas>("npc_lady_sylvanas_gilneas");
     new creature_script<npc_gorerot_gilneas>("npc_gorerot_gilneas");
     new npc_admiral_nightwind_departure();
+    new spell_gilneas_summon_hippogryph();
+    new transport_gilneas_orc_gunship();
 }

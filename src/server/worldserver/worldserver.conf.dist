@@ -104,7 +104,7 @@ RealmID = 1
 #        Example:     "@prefix@/share/skyfire"
 #        Default:     "."
 
-DataDir = "Data"
+DataDir = "./Data"
 
 #
 #    LogsDir
@@ -113,7 +113,7 @@ DataDir = "Data"
 #                     Logs directory must exists, or log file creation will be disabled.
 #        Default:     "" - (Log files will be stored in the current path)
 
-LogsDir = "Logs"
+LogsDir = "./Logs"
 
 #
 #    LoginDatabaseInfo
@@ -152,7 +152,7 @@ PlayerbotsDatabaseInfo = "127.0.0.1;3306;root;root;playerbots"
 LoginDatabase.WorkerThreads     = 1
 WorldDatabase.WorkerThreads     = 1
 CharacterDatabase.WorkerThreads = 1
-PlayerbotsDatabase.WorkerThreads = 1
+PlayerbotsDatabase.WorkerThreads = 2
 
 #
 #    LoginDatabase.SynchThreads
@@ -200,7 +200,7 @@ BindIP = "0.0.0.0"
 #                      - World socket networking
 #        Default:     2
 
-ThreadPool = 2
+ThreadPool = 4
 
 #
 #    CMakeCommand
@@ -292,7 +292,7 @@ Compression = 1
 #                     1+  - (Enabled)
 #                     0   - (Disabled, No limit)
 
-PlayerLimit = 1000
+PlayerLimit = 300
 
 #
 #    SaveRespawnTimeImmediately
@@ -371,7 +371,7 @@ MapUpdateInterval = 10
 #        Description: Time (in milliseconds) for weather update interval.
 #        Default:     600000 - (10 min)
 
-ChangeWeatherInterval = 600000
+ChangeWeatherInterval = 1200000
 
 #
 #    PlayerSaveInterval
@@ -499,7 +499,7 @@ AddonChannel = 1
 #        Description: Number of threads to update maps.
 #        Default:     1
 
-MapUpdate.Threads = 1
+MapUpdate.Threads = 4
 
 #
 #    Map.UpdatableObjectList
@@ -951,7 +951,7 @@ StartHeroicPlayerLevel = 55
 #        Default:     0
 #                     100 - (1 Silver)
 
-StartPlayerMoney = 0
+StartPlayerMoney = 100000
 
 #
 #    RecruitAFriend.MaxLevel
@@ -990,7 +990,7 @@ InstantLogout = 1
 #                     5  - (Enabled, Lead GM+)
 #                     6  - (Enabled, Administrator+)
 
-DisableWaterBreath = 7
+DisableWaterBreath = 4
 
 #   Server.Auto.RestartHour
 #        Description: Hour of the day when the server restarts.
@@ -1274,7 +1274,7 @@ FlashAtStart = 1
 #        Example:     "Welcome to John\'s Server@This server runs on SkyFire Core."
 #        Default:     "Welcome to a Pandaria server."
 
-Motd = "Welcome to a Pandaria server."
+Motd = "Welcome to a Pandaria Lotus 10x server."
 
 #
 #    Server.LoginInfo
@@ -1398,12 +1398,18 @@ Updates.AutoSetup   = 0
 ###################################################################################################
 # WARDEN SETTINGS
 #
+#    WARNING: the bundled Warden module is the 3.3.5a one (WardenModuleWin.h) and
+#    WardenWin::Init still sends 3.3.5 memory addresses (DoCustomMemCheck). Sending
+#    that to a 5.4.8 client makes the client crash as soon as the character enters
+#    the world, and WorldSocket rejects accounts whose client OS is not Win/Wn64/OSX.
+#    Keep Warden.Enabled at 0 on this core and rely on AnticheatMgr + Guardian.
+#
 #    Warden.Enabled
 #        Description: Enable Warden anticheat system.
 #        Default:     0 - (Disabled)
 #                     1 - (Enabled)
 
-Warden.Enabled = 1
+Warden.Enabled = 0
 
 #
 #    Warden.NumMemChecks
@@ -1476,7 +1482,7 @@ Guardian.Enable = 1
 #        Description: How often (in seconds) to scan online players for excessive reports.
 #        Default:     10
 #
-Guardian.CheckInterval = 10
+Guardian.CheckInterval = 30
 
 #    Guardian.MaxReports
 #        Description: Maximum anticheat reports before action is taken.
@@ -1490,8 +1496,11 @@ Guardian.MaxReports = 70
 #                     0 - log only
 #                     1 - kick
 #                     2 - kick + IP ban
+#        Note:        AnticheatMgr does not skip playerbots and bots teleport/taxi a
+#                     lot, so keep 0 (log only) until guardian_log looks clean, then
+#                     raise it to 1.
 #
-Guardian.Action = 1
+Guardian.Action = 0
 
 #    Guardian.BanDuration
 #        Description: Ban duration in seconds (only used if Guardian.Action = 2).
@@ -1571,13 +1580,13 @@ VoteKick.Enable = 1
 #        Description: Minimum number of players online (playerbots excluded) before a vote can start.
 #        Default:     5
 #
-VoteKick.MinOnlinePlayers = 5
+VoteKick.MinOnlinePlayers = 10
 
 #    VoteKick.MinYesVotes
 #        Description: Minimum number of yes votes required to kick, regardless of the percentage.
 #        Default:     3
 #
-VoteKick.MinYesVotes = 3
+VoteKick.MinYesVotes = 5
 
 #    VoteKick.YesPercent
 #        Description: Percentage of the real players online that must vote yes for the kick to pass.
@@ -1641,7 +1650,7 @@ Announce.IntervalMinutes = 15
 #        Description: Message sent to a player on login.
 #        Default:     0 - (empty)
 #
-Announce.Welcome = Welcome to Azeroth!
+Announce.Welcome = Welcome to Lotus !!
 
 #    Announce.Message.1
 #        Description: Rotating world announcement (1-20 supported).
@@ -1671,7 +1680,7 @@ NameFilter.Action = 1
 #        Description: Comma separated banned words (lowercase substring match).
 #        Default:     0 - (empty)
 #
-NameFilter.Words = gm,admin,rat,anjing,anj
+NameFilter.Words = gm,admin,rat,anjing,anj,fuck,fak,shit,sht
 
 #    ProtectedZone.ExtraMaps
 #        Description: Comma separated map ids that are protected (teleport to home) for non-GM players.

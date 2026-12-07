@@ -519,7 +519,7 @@ public:
     {
         npc_wi_balance_poleAI(Creature* creature) : VehicleAI(creature) { }
 
-        void PassengerBoarded(Unit* who, int8 /*seatId*/, bool /*applied*/) override
+        void PassengerBoarded(Unit* /*who*/, int8 /*seatId*/, bool /*applied*/) override
         {
             // A player standing on the balance pole is safe from the curse pools below; the curse
             // itself is applied by AreaTrigger_at_bassin_curse when the player enters/leaves a pool.

@@ -21,6 +21,7 @@
 #include "InstanceScript.h"
 #include "icecrown_citadel.h"
 #include "Spell.h"
+#include "Transport.h"
 
 #define GOSSIP_SENDER_ICC_PORT 631
 #define LIGHT_S_HAMMER_TELE 0
@@ -42,18 +43,19 @@ class icecrown_citadel_teleport : public GameObjectScript
                 player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), LIGHT_S_HAMMER_TELE, GOSSIP_SENDER_ICC_PORT, LIGHT_S_HAMMER_TELEPORT);
             if (InstanceScript* instance = go->GetInstanceScript())
             {
-                if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_ORATORY && instance->GetBossState(DATA_LORD_MARROWGAR) == DONE || player->IsGameMaster())
+                bool const isGameMaster = player->IsGameMaster();
+
+                if ((go->GetEntry() != GO_SCOURGE_TRANSPORTER_ORATORY && instance->GetBossState(DATA_LORD_MARROWGAR) == DONE) || isGameMaster)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), ORATORY_OF_THE_DAMNED_TELE, GOSSIP_SENDER_ICC_PORT, ORATORY_OF_THE_DAMNED_TELEPORT);
-                if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_RAMPART && instance->GetBossState(DATA_LADY_DEATHWHISPER) == DONE || player->IsGameMaster())
+                if ((go->GetEntry() != GO_SCOURGE_TRANSPORTER_RAMPART && instance->GetBossState(DATA_LADY_DEATHWHISPER) == DONE) || isGameMaster)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), RAMPART_OF_SKULLS_TELE, GOSSIP_SENDER_ICC_PORT, RAMPART_OF_SKULLS_TELEPORT);
-                // if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_DEATHBRINGERS && instance->GetBossState(DATA_GUNSHIP_EVENT) == DONE || player->IsGameMaster()) // todo: finish gunship battle
-                if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_DEATHBRINGERS && instance->GetBossState(DATA_LADY_DEATHWHISPER) == DONE || player->IsGameMaster())
+                if ((go->GetEntry() != GO_SCOURGE_TRANSPORTER_DEATHBRINGERS && instance->GetBossState(DATA_GUNSHIP_EVENT) == DONE) || isGameMaster)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), DEATHBRINGER_S_RISE_TELE, GOSSIP_SENDER_ICC_PORT, DEATHBRINGER_S_RISE_TELEPORT);
-                if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_UPPER_SPIRE && instance->GetData(DATA_COLDFLAME_JETS) == DONE || player->IsGameMaster())
+                if ((go->GetEntry() != GO_SCOURGE_TRANSPORTER_UPPER_SPIRE && instance->GetData(DATA_COLDFLAME_JETS) == DONE) || isGameMaster)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), UPPER_SPIRE_TELE, GOSSIP_SENDER_ICC_PORT, UPPER_SPIRE_TELEPORT);
-                if (go->GetEntry() != GO_SCOURGE_TRANSPORTER_SINDRAGOSAS_LAIR && instance->GetBossState(DATA_SINDRAGOSA_GAUNTLET) == DONE || player->IsGameMaster())
+                if ((go->GetEntry() != GO_SCOURGE_TRANSPORTER_SINDRAGOSAS_LAIR && instance->GetBossState(DATA_SINDRAGOSA_GAUNTLET) == DONE) || isGameMaster)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), SINDRAGOSA_S_LAIR_TELE, GOSSIP_SENDER_ICC_PORT, SINDRAGOSA_S_LAIR_TELEPORT);
-                if (player->IsGameMaster()) // teleport to Frozen Throne only from area teleport (except GM)
+                if (isGameMaster) // teleport to Frozen Throne only from area teleport (except GM)
                     player->ADD_GOSSIP_ITEM_DB(player->GetDefaultGossipMenuForSource(go), FROZEN_THRONE_TELE, GOSSIP_SENDER_ICC_PORT, /*LIGHT_S_HAMMER_TELEPORT*/FROZEN_THRONE_TELEPORT);
             }
 
@@ -78,6 +80,10 @@ class icecrown_citadel_teleport : public GameObjectScript
                 Spell::SendCastResult(player, spell, 0, SPELL_FAILED_AFFECTING_COMBAT);
                 return true;
             }
+
+            // NearTeleport tries to keep passengers on their transport; always leave the ship first.
+            if (Transport* transport = player->GetTransport())
+                transport->RemovePassenger(player);
 
             if (sender == GOSSIP_SENDER_ICC_PORT)
             {

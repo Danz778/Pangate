@@ -427,7 +427,7 @@ class boss_deathbringer_saurfang : public CreatureScript
 
             void MovementInform(uint32 type, uint32 pointId) override
             {
-                if (type != POINT_MOTION_TYPE && pointId != POINT_SAURFANG)
+                if (type != POINT_MOTION_TYPE || pointId != POINT_SAURFANG)
                     return;
 
                 instance->HandleGameObject(instance->GetGuidData(GO_SAURFANG_S_DOOR), false);
@@ -681,6 +681,10 @@ struct npc_high_overlord_saurfang_icc : public ScriptedAI
     {
         if (menuId == GOSSIP_MENU_HIGH_OVERLORD_SAURFANG)
         {
+            // The intro must not start before the gunship battle is won.
+            if (_instance->GetBossState(DATA_GUNSHIP_EVENT) != DONE)
+                return false;
+
             CloseGossipMenuFor(player);
             DoAction(ACTION_START_EVENT);
         }
@@ -1051,6 +1055,10 @@ struct npc_muradin_bronzebeard_icc : public ScriptedAI
     {
         if (menuId == GOSSIP_MENU_MURADIN_BRONZEBEARD)
         {
+            // The intro must not start before the gunship battle is won.
+            if (_instance->GetBossState(DATA_GUNSHIP_EVENT) != DONE)
+                return false;
+
             CloseGossipMenuFor(player);
             DoAction(ACTION_START_EVENT);
         }

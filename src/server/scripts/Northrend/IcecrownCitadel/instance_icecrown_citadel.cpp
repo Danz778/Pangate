@@ -197,6 +197,19 @@ class instance_icecrown_citadel : public InstanceMapScript
                 PickWeeklyQuestIfNeeded();
                 SpawnGunship(); // Spawn Gunship Event
                 ApplyIccBuff(player); // ICC buff
+
+                // After a crash or a restart following the gunship, the Deathbringer's Rise
+                // event NPCs can still be phase-masked and invisible. Restore them so the
+                // Saurfang intro (and its door) can be started.
+                if (GetBossState(DATA_GUNSHIP_EVENT) == DONE && GetBossState(DATA_DEATHBRINGER_SAURFANG) != DONE)
+                {
+                    if (Creature* eventNpc = instance->GetCreature(DeathbringerSaurfangEventGUID))
+                    {
+                        if (!eventNpc->IsVisible())
+                            eventNpc->SetVisible(true);
+                        eventNpc->SetPhaseMask(PHASEMASK_NORMAL, true);
+                    }
+                }
                 if (GetData(DATA_ZONE_BUFF_STATUS) == 1)
                 {
                     if (player->HasAura(AURA_ZONE_PCT_BUFF_A_10))
@@ -841,6 +854,16 @@ class instance_icecrown_citadel : public InstanceMapScript
                         break;
                     case GO_SCOURGE_TRANSPORTER_DEATHBRINGERS:
                         ScourgeTransporterDeathbringersRiseGUID = go->GetGUID();
+                        if (GetBossState(DATA_GUNSHIP_EVENT) == DONE)
+                        {
+                            go->SetGoState(GO_STATE_ACTIVE);
+                            go->RemoveFlag(GAMEOBJECT_FIELD_FLAGS, GO_FLAG_IN_USE | GO_FLAG_NOT_SELECTABLE);
+                        }
+                        else
+                        {
+                            go->SetGoState(GO_STATE_READY);
+                            go->SetFlag(GAMEOBJECT_FIELD_FLAGS, GO_FLAG_IN_USE);
+                        }
                         break;
                     case GO_SCOURGE_TRANSPORTER_UPPER_SPIRE:
                         ScourgeTransporterUpperSpireGUID = go->GetGUID();
@@ -1110,6 +1133,11 @@ class instance_icecrown_citadel : public InstanceMapScript
                         {
                             if (GameObject* loot = instance->GetGameObject(GunshipArmoryGUID))
                                 loot->RemoveFlag(GAMEOBJECT_FIELD_FLAGS, GO_FLAG_LOCKED | GO_FLAG_NOT_SELECTABLE | GO_FLAG_NODESPAWN);
+                            if (GameObject* teleporter = instance->GetGameObject(ScourgeTransporterDeathbringersRiseGUID))
+                            {
+                                HandleGameObject(ScourgeTransporterDeathbringersRiseGUID, true, teleporter);
+                                teleporter->RemoveFlag(GAMEOBJECT_FIELD_FLAGS, GO_FLAG_IN_USE | GO_FLAG_NOT_SELECTABLE);
+                            }
                         }
                         else if (state == FAIL)
                             Events.ScheduleEvent(EVENT_RESPAWN_GUNSHIP, 30000);
@@ -1656,7 +1684,11 @@ class instance_icecrown_citadel : public InstanceMapScript
                         // no break
 
                         // no break
-                    case DATA_GUNSHIP_EVENT: // todo: finish gunship battle
+                    case DATA_DEATHBRINGER_SAURFANG:
+                        if (GetBossState(DATA_GUNSHIP_EVENT) != DONE)
+                            return false;
+                        // no break
+                    case DATA_GUNSHIP_EVENT:
                         if (GetBossState(DATA_LADY_DEATHWHISPER) != DONE)
                             return false;
                         // no break

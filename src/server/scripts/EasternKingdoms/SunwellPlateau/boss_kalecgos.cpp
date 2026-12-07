@@ -179,6 +179,7 @@ class boss_kalecgos : public CreatureScript
                     case DO_BANISH:
                         isBanished = true;
                         me->CastSpell(me, SPELL_BANISH, true);
+                        me->m_Events.Schedule(60000, [this] { me->RemoveAurasDueToSpell(SPELL_BANISH); isBanished = false; });
                         break;
                 }
             }
@@ -664,6 +665,7 @@ class boss_sathrovarr : public CreatureScript
                     case DO_BANISH:
                         isBanished = true;
                         me->CastSpell(me, SPELL_BANISH, true);
+                        me->m_Events.Schedule(60000, [this] { me->RemoveAurasDueToSpell(SPELL_BANISH); isBanished = false; });
                         break;
                 }
             }

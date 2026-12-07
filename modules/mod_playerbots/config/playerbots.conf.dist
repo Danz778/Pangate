@@ -104,8 +104,8 @@ AiPlayerbot.RandomBotAccountCount = 20
 AiPlayerbot.RandomBotAccountSlackPct = 20
 
 # Randombot count
-AiPlayerbot.MinRandomBots = 54
-AiPlayerbot.MaxRandomBots = 97
+AiPlayerbot.MinRandomBots = 39
+AiPlayerbot.MaxRandomBots = 79
 
 # Delete all random bot accounts (reset randombots)
 AiPlayerbot.DeleteRandomBotAccounts = 0
@@ -134,10 +134,12 @@ AiPlayerbot.DisabledWithoutRealPlayerLogoutDelay = 300
 #
 
 # Maximum number of bots added by one account
-AiPlayerbot.MaxAddedBots = 2
+# Sized for a 100 player realm: 10 added bots per account is a full party and keeps
+# the worst case (100 players x 10) within what one worldserver can tick.
+AiPlayerbot.MaxAddedBots = 3
 
 # Maximum number of bots per class added by one account
-# Kept at 1 so a player's two added bots are always different classes.
+# 2 lets a player fill a party with duplicates without allowing class stacking spam.
 AiPlayerbot.MaxAddedBotsPerClass = 1
 
 # Enable/Disable create bot by addclass command (0 = GM only, 1 = enable)

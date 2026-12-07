@@ -1,3 +1,9 @@
+-- Rollback (note added with the port to this tree; restores the rows as they were before this file):
+--   DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceEntry` IN (84239,84259);
+--   DELETE FROM `spell_script_names` WHERE `spell_id` IN (84239,84259);
+--   UPDATE `creature_template_model` SET `Probability`=1 WHERE `CreatureID`=45127 AND `CreatureDisplayID`=22903;
+--   UPDATE `creature_template` SET `AIName`='', `ScriptName`='' WHERE `entry` IN (45113,45127);
+
 -- Western Plaguelands, The Reckoning (27144): the camera, the player's doppelganger and the chain that drags Koltira into the portal.
 --
 --  * Sourced (5.4.8 DBC): The Reckoning: Summon Camera 84211 (Reckoning Event Camera 45113, SummonProperties 161 = a vehicle,

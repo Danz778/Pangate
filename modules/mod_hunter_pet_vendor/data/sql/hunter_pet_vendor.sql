@@ -1,20 +1,36 @@
 -- mod_hunter_pet_vendor SQL
 -- Run this on your world database to add the hunter pet vendor NPC.
 -- Default entry: 900001. Change it if you prefer another ID.
+--
+-- Columns follow this core's 5.4.8 schema: models live in
+-- creature_template_model, and creature spawns use zoneId/areaId/wander_distance.
 
 SET @ENTRY := 900001;
-SET @MODEL := 0; -- set to a display/model id if desired, else 0 for default
+SET @GUID  := 900001;
+SET @MODEL := 49; -- human male display; change to any valid CreatureDisplayInfo id
 
--- Create creature_template if not exists (minimal fields)
-INSERT INTO `creature_template` (`entry`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `scale`, `rank`, `dmgschool`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `resistance1`, `resistance2`, `resistance3`, `resistance4`, `resistance5`, `resistance6`, `spell1`, `spell2`, `spell3`, `spell4`, `spell5`, `spell6`, `spell7`, `spell8`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `DamageModifier`, `ExperienceModifier`, ` RacialLeader`, `movementId`, `RegenHealth`, `MechanicImmuneMask`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@ENTRY, 'Hunter Pet Vendor', 'Pets for gold', NULL, 0, 80, 80, 35, 1, 1.0, 1.0, 1.0, 0, 0, 2000, 2000, 1.0, 1.0, 1, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 1, 0, 0, 'npc_hunter_pet_vendor', 0)
-ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `subname`=VALUES(`subname`), `ScriptName`=VALUES(`ScriptName`);
+-- Create/update the vendor template (minimal columns; the rest use table defaults).
+INSERT INTO `creature_template`
+(`entry`, `name`, `subname`, `minlevel`, `maxlevel`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `scale`, `unit_class`, `unit_flags`, `type`, `ScriptName`, `flags_extra`)
+VALUES
+(@ENTRY, 'Hunter Pet Vendor', 'Pets for gold', 80, 80, 35, 1, 1.0, 1.14286, 1.0, 1, 0, 7, 'npc_hunter_pet_vendor', 0)
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `subname` = VALUES(`subname`), `ScriptName` = VALUES(`ScriptName`);
 
--- Spawn the vendor near a home/teleporter location (example: Stormwind). Adjust coordinates as needed.
--- Replace map, position_x, position_y, position_z, orientation with your desired home/teleporter location.
-INSERT INTO `creature` (`guid`, `id`, `map`, `zone`, `area`, `spawnMask`, `phaseMask`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `spawndist`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-(900001, @ENTRY, 0, 1519, 1519, 1, 1, @MODEL, 0, -8833.0, 628.0, 94.0, 0.0, 300, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 0, 'Hunter Pet Vendor near Stormwind home/teleporter')
-ON DUPLICATE KEY UPDATE `id`=VALUES(`id`), `map`=VALUES(`map`), `position_x`=VALUES(`position_x`), `position_y`=VALUES(`position_y`), `position_z`=VALUES(`position_z`), `orientation`=VALUES(`orientation`);
+-- This core reads models from creature_template_model, not creature_template.modelid*.
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @ENTRY;
+INSERT INTO `creature_template_model`
+(`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
+VALUES
+(@ENTRY, 0, @MODEL, 1, 1, 0);
+
+-- Spawn the vendor near Stormwind. Adjust map/zone/area/coordinates as needed.
+-- If guid @GUID is already used by another creature, change @GUID: the INSERT
+-- fails instead of overwriting that spawn.
+DELETE FROM `creature` WHERE `guid` = @GUID AND `id` = @ENTRY;
+INSERT INTO `creature`
+(`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `spawntimesecs_max`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`)
+VALUES
+(@GUID, @ENTRY, 0, 1519, 1519, 1, 1, 0, 0, -8833.0, 628.0, 94.0, 0.0, 300, 300, 0, 0, 0, 0, 0, 0, 0, 0, '', 0);
 
 -- Optional: If your teleporter uses gossip menus and you want a direct option, you can add a gossip_menu_option row.
 -- This is commented out by default because the vendor has its own script-based gossip.

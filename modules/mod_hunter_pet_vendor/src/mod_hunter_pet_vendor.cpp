@@ -9,11 +9,11 @@
 #include "ScriptMgr.h"
 #include "Pet.h"
 #include "PetDefines.h"
-#include "Log.h"
 #include "ObjectMgr.h"
 #include "WorldSession.h"
 #include "GossipDef.h"
-#include "Config.h"
+#include "ScriptedGossip.h"
+#include "Map.h"
 
 #include <string>
 #include <vector>
@@ -71,6 +71,35 @@ static std::vector<HunterPetForSale> const& GetHunterPetsForSale()
     return pets;
 }
 
+// Creates a real, persistent hunter pet in a free active slot.
+// Mirrors Spell::EffectTameCreature (SpellEffects.cpp) and BotFactory's taming flow.
+static Pet* CreateHunterPet(Player* player, uint32 creatureEntry)
+{
+    int8 newPetSlot = player->GetSlotForNewPet();
+    if (newPetSlot == -1)
+        return nullptr;
+
+    Pet* pet = player->CreateTamedPetFrom(creatureEntry, 0);
+    if (!pet)
+        return nullptr;
+
+    float x, y, z;
+    player->GetClosePoint(x, y, z, pet->GetObjectSize(), PET_FOLLOW_DIST, pet->GetFollowAngle());
+    pet->Relocate(x, y, z, player->GetOrientation());
+
+    pet->GetMap()->AddToMap(pet->ToCreature());
+    player->SetMinion(pet, true);
+    pet->InitTalentForLevel();
+
+    player->AddNewPet(newPetSlot, pet);
+    player->SetCurrentPetId(pet->GetCharmInfo()->GetPetNumber());
+    pet->SavePetToDB();
+    player->PetSpellInitialize();
+    player->GetSession()->SendPetList(ObjectGuid::Empty, PET_SLOT_ACTIVE_FIRST, PET_SLOT_ACTIVE_LAST);
+
+    return pet;
+}
+
 class npc_hunter_pet_vendor : public CreatureScript
 {
 public:
@@ -82,11 +111,11 @@ public:
         if (player->GetClass() != CLASS_HUNTER)
         {
             ChatHandler(player->GetSession()).SendSysMessage("Only hunters can purchase hunter pets from me.");
-            creature->MonsterWhisper("You are not a hunter. Come back when you are.", player->GetGUID());
+            creature->Whisper("You are not a hunter. Come back when you are.", LANG_UNIVERSAL, player);
             return true;
         }
 
-        player->PlayerTalkClass->ClearMenus();
+        ClearGossipMenuFor(player);
 
         uint32 action = GOSSIP_ACTION_BUY_PET_BASE;
         for (auto const& pet : GetHunterPetsForSale())
@@ -105,12 +134,12 @@ public:
                 text += " |cffff0000[Beast Mastery]|r";
             if (pet.needsTome)
                 text += " |cffff0000[Needs Tome of Dinomancy]|r";
-            player->ADD_GOSSIP_ITEM(pet.priceBattleCoins > 0 ? GOSSIP_ICON_BATTLE : GOSSIP_ICON_MONEY, text.c_str(), GOSSIP_SENDER_PET_VENDOR, action);
+            AddGossipItemFor(player, pet.priceBattleCoins > 0 ? GOSSIP_ICON_BATTLE : GOSSIP_ICON_MONEY_BAG, text, GOSSIP_SENDER_PET_VENDOR, action);
             ++action;
         }
 
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TALK, "Nevermind.", GOSSIP_SENDER_PET_VENDOR, GOSSIP_ACTION_CLOSE);
-        player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+        AddGossipItemFor(player, GOSSIP_ICON_TALK, "Nevermind.", GOSSIP_SENDER_PET_VENDOR, GOSSIP_ACTION_CLOSE);
+        SendGossipMenuFor(player, 1, creature);
         return true;
     }
 
@@ -121,19 +150,23 @@ public:
 
         if (action == GOSSIP_ACTION_CLOSE)
         {
-            player->PlayerTalkClass->CloseGossip();
+            CloseGossipMenuFor(player);
             return true;
         }
 
-        if (action < GOSSIP_ACTION_BUY_PET_BASE)
-            return false;
-
         // Pet actions use GOSSIP_ACTION_BUY_PET_BASE + index; battle coin confirmations use GOSSIP_ACTION_CONFIRM_BASE + index
         uint32 index;
+        bool confirmed = false;
         if (action >= GOSSIP_ACTION_CONFIRM_BASE)
+        {
             index = action - GOSSIP_ACTION_CONFIRM_BASE;
+            confirmed = true;
+        }
         else
+        {
             index = action - GOSSIP_ACTION_BUY_PET_BASE;
+        }
+
         auto const& pets = GetHunterPetsForSale();
         if (index >= pets.size())
             return false;
@@ -144,7 +177,7 @@ public:
         if (player->GetClass() != CLASS_HUNTER)
         {
             ChatHandler(player->GetSession()).SendSysMessage("Only hunters can buy hunter pets.");
-            player->PlayerTalkClass->CloseGossip();
+            CloseGossipMenuFor(player);
             return true;
         }
 
@@ -152,11 +185,12 @@ public:
         if (petInfo.priceBattleCoins > 0)
         {
             // Battle coin purchases require an explicit confirmation first
-            if (action != GOSSIP_ACTION_CONFIRM_BASE + index)
+            if (!confirmed)
             {
-                std::string confirmText = "Confirm purchase of \"" + petInfo.name + "\" for " + std::to_string(petInfo.priceBattleCoins) + " Battle Coins?";
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY, confirmText.c_str(), GOSSIP_SENDER_PET_VENDOR, GOSSIP_ACTION_CONFIRM_BASE + index);
-                player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+                ClearGossipMenuFor(player);
+                std::string confirmText = std::string("Confirm purchase of \"") + petInfo.name + "\" for " + std::to_string(petInfo.priceBattleCoins) + " Battle Coins?";
+                AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, confirmText, GOSSIP_SENDER_PET_VENDOR, GOSSIP_ACTION_CONFIRM_BASE + index);
+                SendGossipMenuFor(player, 1, creature);
                 return true;
             }
 
@@ -164,17 +198,15 @@ public:
             if (petInfo.needsBeastMastery && player->GetSpecialization() != SPEC_HUNTER_BEAST_MASTERY)
             {
                 ChatHandler(player->GetSession()).SendSysMessage("Only Beast Mastery hunters can tame exotic pets like this one.");
-                player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+                CloseGossipMenuFor(player);
                 return true;
             }
 
             // Primal Direhorn requires the Ancient Tome of Dinomancy
-            if (petInfo.needsTome && !player->HasItem(94232))
+            if (petInfo.needsTome && !player->HasItemCount(94232))
             {
-                // refund battle coins since requirements are not met
-                player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, (int32)petInfo.priceBattleCoins);
                 ChatHandler(player->GetSession()).SendSysMessage("You need the Ancient Tome of Dinomancy to buy this pet.");
-                player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+                CloseGossipMenuFor(player);
                 return true;
             }
 
@@ -182,45 +214,38 @@ public:
             if (!player->HasCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, petInfo.priceBattleCoins))
             {
                 ChatHandler(player->GetSession()).SendSysMessage("You do not have enough Battle Coins for this pet.");
-                player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+                CloseGossipMenuFor(player);
                 return true;
             }
-            player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, -(int32)petInfo.priceBattleCoins);
 
             // Check if player already has a pet out
             if (player->GetPet())
             {
                 ChatHandler(player->GetSession()).SendSysMessage("You already have an active pet. Dismiss it first.");
-                player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+                CloseGossipMenuFor(player);
                 return true;
             }
 
-            Pet* pet = player->CreateTamedPetFrom(petInfo.creatureEntry);
-            if (!pet)
+            // Make sure there is a free active pet slot before taking payment
+            if (player->GetSlotForNewPet() == -1)
+            {
+                ChatHandler(player->GetSession()).SendSysMessage("You have no free stable slot for another pet.");
+                CloseGossipMenuFor(player);
+                return true;
+            }
+
+            player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, -(int32)petInfo.priceBattleCoins);
+
+            if (!CreateHunterPet(player, petInfo.creatureEntry))
             {
                 player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, (int32)petInfo.priceBattleCoins);
                 ChatHandler(player->GetSession()).SendSysMessage("Failed to create pet. Please try again.");
-                player->PlayerTalkClass->CloseGossip();
-                return true;
-            }
-
-            float x, y, z;
-            player->GetClosePoint(x, y, z, player->GetObjectSize(), PET_FOLLOW_DIST, M_PI);
-            if (!pet->LoadPetFromDB(PET_LOAD_BY_ENTRY, petInfo.creatureEntry, nullptr))
-            {
-                pet = player->SummonPet(petInfo.creatureEntry, x, y, z, player->GetOrientation(), 0);
-            }
-
-            if (!pet)
-            {
-                player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, (int32)petInfo.priceBattleCoins);
-                ChatHandler(player->GetSession()).SendSysMessage("Failed to summon pet. Please try again.");
-                player->PlayerTalkClass->CloseGossip();
+                CloseGossipMenuFor(player);
                 return true;
             }
 
             ChatHandler(player->GetSession()).SendSysMessage("You have purchased a new hunter pet with Battle Coins!");
-            player->PlayerTalkClass->CloseGossip();
+            CloseGossipMenuFor(player);
             return true;
         }
 
@@ -228,7 +253,7 @@ public:
         if (player->GetMoney() < petInfo.priceCopper)
         {
             ChatHandler(player->GetSession()).SendSysMessage("You do not have enough gold for this pet.");
-            player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+            CloseGossipMenuFor(player);
             return true;
         }
 
@@ -236,7 +261,15 @@ public:
         if (player->GetPet())
         {
             ChatHandler(player->GetSession()).SendSysMessage("You already have an active pet. Dismiss it first.");
-            player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
+            CloseGossipMenuFor(player);
+            return true;
+        }
+
+        // Make sure there is a free active pet slot before taking payment
+        if (player->GetSlotForNewPet() == -1)
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("You have no free stable slot for another pet.");
+            CloseGossipMenuFor(player);
             return true;
         }
 
@@ -244,36 +277,17 @@ public:
         player->ModifyMoney(-int32(petInfo.priceCopper));
 
         // Create and summon the tamed pet
-        // Use CreateTamedPetFrom with the creature entry, then summon it
-        Pet* pet = player->CreateTamedPetFrom(petInfo.creatureEntry);
-        if (!pet)
+        if (!CreateHunterPet(player, petInfo.creatureEntry))
         {
             // Refund if pet creation failed
             player->ModifyMoney(int32(petInfo.priceCopper));
             ChatHandler(player->GetSession()).SendSysMessage("Failed to create pet. Please try again.");
-            player->PlayerTalkClass->CloseGossip();
-            return true;
-        }
-
-        // Place pet near player and summon
-        float x, y, z;
-        player->GetClosePoint(x, y, z, player->GetObjectSize(), PET_FOLLOW_DIST, M_PI);
-        if (!pet->LoadPetFromDB(PET_LOAD_BY_ENTRY, petInfo.creatureEntry, nullptr))
-        {
-            // Fallback: try to summon via player's SummonPet if LoadPetFromDB fails
-            pet = player->SummonPet(petInfo.creatureEntry, x, y, z, player->GetOrientation(), 0);
-        }
-
-        if (!pet)
-        {
-            player->ModifyMoney(int32(petInfo.priceCopper));
-            ChatHandler(player->GetSession()).SendSysMessage("Failed to summon pet. Please try again.");
-            player->PlayerTalkClass->CloseGossip();
+            CloseGossipMenuFor(player);
             return true;
         }
 
         ChatHandler(player->GetSession()).SendSysMessage("You have purchased a new hunter pet!");
-        player->PlayerTalkClass->CloseGossip();
+        CloseGossipMenuFor(player);
         return true;
     }
 };

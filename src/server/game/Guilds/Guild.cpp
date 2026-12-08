@@ -4317,7 +4317,7 @@ void Guild::RewardReputation(Player* player, float val)
         {
             // Or just multipla
             AddPct(val, player->GetTotalAuraModifier(SPELL_AURA_MOD_REPUTATION_GAIN));
-            player->GetReputationMgr().ModifyReputation(factionEntry, val);
+            player->GetReputationMgr().ModifyReputation(factionEntry, int32(std::lround(val)));
             member->SetReputation(player->GetReputationMgr().GetReputation(GUILD_REPUTATION_ID));
         }
     }

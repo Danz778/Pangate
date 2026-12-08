@@ -26,6 +26,7 @@
 #include "MovementPackets.h"
 #include "QueryPackets.h"
 #include "QuestPackets.h"
+#include "ReputationPackets.h"
 #include "SpellPackets.h"
 
 #endif // AllPackets_h__

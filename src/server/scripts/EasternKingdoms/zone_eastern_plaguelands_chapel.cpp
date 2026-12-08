@@ -572,7 +572,7 @@ class spell_epl_trial_of_the_crypt_reputation : public SpellScript
 
         float gain = player->CalculateReputationGain(REPUTATION_SOURCE_SPELL, 0, REPUTATION_REVERED - standing, FACTION_ARGENT_DAWN);
         if (gain > 0.0f)
-            player->GetReputationMgr().ModifyReputation(argentDawn, gain);
+            player->GetReputationMgr().ModifyReputation(argentDawn, int32(std::lround(gain)));
     }
 
     void Register() override

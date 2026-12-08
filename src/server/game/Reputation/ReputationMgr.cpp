@@ -21,6 +21,7 @@
 #include "DBCStores.h"
 #include "Player.h"
 #include "WorldPacket.h"
+#include "ReputationPackets.h"
 #include "World.h"
 #include "ObjectMgr.h"
 #include "ScriptMgr.h"
@@ -183,87 +184,39 @@ void ReputationMgr::SendForceReactions()
 
 void ReputationMgr::SendState(FactionState const* faction)
 {
-    uint32 count = 0;
-
-    WorldPacket data(SMSG_SET_FACTION_STANDING, 4 + 4 + 3 + 4 + 4);
-    data.WriteBit(_sendFactionIncreased);   // FIXME: This is wrong
-
-    size_t countPos = data.bitwpos();
-    data.WriteBits(count, 21);
-    data.FlushBits();
-
+    WorldPackets::Reputation::SetFactionStanding packet;
+    packet.ShowVisual = _sendFactionIncreased;
     _sendFactionIncreased = false; // Reset
 
     // I dunno how it must work, but at current time client shows only first faction from this packet
     auto it = _factions.find(faction->ReputationListID);
     ASSERT(it != _factions.end());
     it->second.needSend = false;
-    data << uint32(it->second.Standing);
-    data << uint32(it->second.ReputationListID);
-    ++count;
+    packet.Faction.push_back({ it->second.Standing, it->second.ReputationListID });
 
     for (FactionStateList::iterator itr = _factions.begin(); itr != _factions.end(); ++itr)
     {
         if (itr->second.needSend)
         {
             itr->second.needSend = false;
-
-            data << uint32(itr->second.Standing);
-            data << uint32(itr->second.ReputationListID);
-            ++count;
+            packet.Faction.push_back({ itr->second.Standing, itr->second.ReputationListID });
         }
     }
 
-    // RaF data
-    data << float(0);
-    data << float(0);
-
-    data.PutBits(countPos, count, 21);
-    _player->SendDirectMessage(&data);
+    _player->SendDirectMessage(packet.Write());
 }
 
 void ReputationMgr::SendInitialReputations()
 {
-    uint16 count = 256;
-    RepListID a = 0;
-    ByteBuffer bitData;
-
-    WorldPacket data(SMSG_INITIALIZE_FACTIONS, (count * (1 + 4)) + 32);
+    WorldPackets::Reputation::InitializeFactions packet;
 
     for (FactionStateList::iterator itr = _factions.begin(); itr != _factions.end(); ++itr)
     {
-        // fill in absent fields
-        for (; a != itr->first; ++a)
-        {
-            data << uint8(0);
-            data << uint32(0);
-            bitData.WriteBit(0);
-        }
-
-        // fill in encountered data
-        data << uint8(itr->second.Flags);
-        data << uint32(itr->second.Standing);
-
-        // Bonus reputation (Your account has unlocked bonus reputation gain with this faction.)
-        bitData.WriteBit(0);
-
+        packet.Factions[itr->first] = { itr->second.Flags, itr->second.Standing };
         itr->second.needSend = false;
-
-        ++a;
     }
 
-    // fill in absent fields
-    for (; a != count; ++a)
-    {
-        data << uint8(0);
-        data << uint32(0);
-        bitData.WriteBit(0);
-    }
-
-    bitData.FlushBits();
-    data.append(bitData);
-
-    _player->SendDirectMessage(&data);
+    _player->SendDirectMessage(packet.Write());
 }
 
 void ReputationMgr::SendStates()
@@ -278,9 +231,9 @@ void ReputationMgr::SendVisible(FactionState const* faction) const
         return;
 
     // make faction visible in reputation list at client
-    WorldPacket data(SMSG_SET_FACTION_VISIBLE, 4);
-    data << faction->ReputationListID;
-    _player->SendDirectMessage(&data);
+    WorldPackets::Reputation::SetFactionVisible packet;
+    packet.ReputationListID = faction->ReputationListID;
+    _player->SendDirectMessage(packet.Write());
 }
 
 void ReputationMgr::Initialize()
@@ -301,7 +254,7 @@ void ReputationMgr::Initialize()
             FactionState newFaction;
             newFaction.ID = factionEntry->ID;
             newFaction.ReputationListID = factionEntry->reputationListID;
-            newFaction.Standing = 0.0f;
+            newFaction.Standing = 0;
             newFaction.Flags = GetDefaultStateFlags(factionEntry);
             newFaction.needSend = true;
             newFaction.needSave = true;
@@ -316,7 +269,7 @@ void ReputationMgr::Initialize()
     }
 }
 
-bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, float standing, bool incremental)
+bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, int32 standing, bool incremental)
 {
     sScriptMgr->OnPlayerReputationChange(_player, factionEntry->ID, standing, incremental);
     bool res = false;
@@ -331,14 +284,14 @@ bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, float standi
                 {
                     // bonuses are already given, so just modify standing by rate
                     float spilloverRep = standing * repTemplate->faction_rate[i];
-                    SetOneFactionReputation(sFactionStore.LookupEntry(repTemplate->faction[i]), spilloverRep, incremental);
+                    SetOneFactionReputation(sFactionStore.LookupEntry(repTemplate->faction[i]), int32(std::lround(spilloverRep)), incremental);
                 }
             }
         }
     }
     else
     {
-        float spillOverRepOut = standing;
+        float spillOverRepOut = float(standing);
         // check for sub-factions that receive spillover
         SimpleFactionsList const* flist = sDBCManager.GetFactionTeamList(factionEntry->ID);
         // if has no sub-factions, check for factions with same parent
@@ -351,7 +304,7 @@ bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, float standi
                 // some team factions have own reputation standing, in this case do not spill to other sub-factions
                 if (parentState != _factions.end() && (parentState->second.Flags & FACTION_FLAG_SPECIAL))
                 {
-                    SetOneFactionReputation(parent, spillOverRepOut, incremental);
+                    SetOneFactionReputation(parent, int32(std::lround(spillOverRepOut)), incremental);
                 }
                 else    // spill to "sister" factions
                 {
@@ -370,7 +323,7 @@ bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, float standi
                         continue;
                     float spilloverRep = spillOverRepOut * factionEntryCalc->spilloverRateIn;
                     if (spilloverRep != 0 || !incremental)
-                        res = SetOneFactionReputation(factionEntryCalc, spilloverRep, incremental);
+                        res = SetOneFactionReputation(factionEntryCalc, int32(std::lround(spilloverRep)), incremental);
                 }
             }
         }
@@ -387,7 +340,7 @@ bool ReputationMgr::SetReputation(FactionEntry const* factionEntry, float standi
     return res;
 }
 
-bool ReputationMgr::SetOneFactionReputation(FactionEntry const* factionEntry, float standing, bool incremental)
+bool ReputationMgr::SetOneFactionReputation(FactionEntry const* factionEntry, int32 standing, bool incremental)
 {
     FactionStateList::iterator itr = _factions.find(factionEntry->reputationListID);
     if (itr != _factions.end())
@@ -396,7 +349,7 @@ bool ReputationMgr::SetOneFactionReputation(FactionEntry const* factionEntry, fl
 
         if (incremental)
         {
-            standing = standing * sWorld->getRate(RATE_REPUTATION_GAIN, _player);
+            standing = int32(std::lround(float(standing) * sWorld->getRate(RATE_REPUTATION_GAIN, _player)));
             standing += itr->second.Standing + baseRep;
         }
 
@@ -571,7 +524,7 @@ void ReputationMgr::LoadFromDB(PreparedQueryResult result)
                 FactionState* faction = &_factions[factionEntry->reputationListID];
 
                 // update standing to current
-                faction->Standing = fields[1].GetFloat();
+                faction->Standing = int32(fields[1].GetFloat());
 
                 // update counters
                 int32 BaseRep = GetBaseReputation(factionEntry);
@@ -626,7 +579,7 @@ void ReputationMgr::SaveToDB(CharacterDatabaseTransaction trans)
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHAR_REPUTATION_BY_FACTION);
             stmt->setUInt32(0, _player->GetGUID().GetCounter());
             stmt->setUInt16(1, uint16(itr->second.ID));
-            stmt->setFloat(2, itr->second.Standing);
+            stmt->setInt32(2, itr->second.Standing);
             stmt->setUInt16(3, uint16(itr->second.Flags));
             trans->Append(stmt);
 

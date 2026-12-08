@@ -911,7 +911,7 @@ void Battleground::RewardReputationToTeam(uint32 faction_idA, uint32 faction_idH
     for (BattlegroundPlayerMap::const_iterator itr = m_Players.begin(); itr != m_Players.end(); ++itr)
         if (Player* player = _GetPlayerForTeam(TeamID, itr, "RewardReputationToTeam"))
             if (FactionEntry const* factionEntry = sFactionStore.LookupEntry(player->GetTeam() == ALLIANCE ? faction_idA : faction_idH))
-                player->GetReputationMgr().ModifyReputation(factionEntry, Reputation);
+                player->GetReputationMgr().ModifyReputation(factionEntry, int32(Reputation));
 }
 
 void Battleground::UpdateWorldState(uint32 Field, uint32 Value)

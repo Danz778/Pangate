@@ -37,6 +37,7 @@
 #include "Player.h"
 #include "ScriptedGossip.h"
 #include "ServiceMgr.h"
+#include "SpellMgr.h"
 #include "World.h"
 #include <sstream>
 
@@ -80,6 +81,7 @@ namespace
         BP_NPC_TEXT_PROFESSION_SMALL    = 20011,
         BP_GOSSIP_ACTION_CLOSE          = 1,
         BP_SPELL_ERROR_STUN             = 27880, // alex uses it on every error path
+        CLOUD_SERPENT_RIDING            = 130487, // MountType 263 licence (Order of the Cloud Serpent)
     };
 
     struct BattlePayProfession
@@ -402,6 +404,66 @@ public:
     }
 };
 
+// #980: premium mount + Pandaria flying package. The battle pay product mails
+// the mount reins plus this token; the token grants the 5.4.8 Pandaria flying
+// licence (Wisdom of the Four Winds) and the riding skill the licence needs, so
+// the bundle is usable straight from the shop. Cloud Serpent Riding comes with
+// it because the Heavenly Jade Cloud Serpent package needs that licence too.
+class battle_pay_service_pandaria_flying : public ItemScript
+{
+public:
+    battle_pay_service_pandaria_flying() : ItemScript("battle_pay_service_pandaria_flying") { }
+
+    bool OnUse(Player* player, Item* item, SpellCastTargets const& /*targets*/) override
+    {
+        if (!BattlePayCanUseToken(player))
+            return true;
+
+        if (!player->HasItemCount(item->GetEntry(), 1, true))
+        {
+            BattlePaySendText(player, "You do not have the necessary token.");
+            return true;
+        }
+
+        // Tome of the Four Winds Flight path: alts can fly from 85, mains learn
+        // the licence at 90 from the Shrine trainers.
+        if (player->GetLevel() < 85)
+        {
+            BattlePaySendText(player, "You must be at least level 85 to use this token.");
+            return true;
+        }
+
+        // Pandaria's flying gate is Wisdom of the Four Winds (Player::
+        // IsKnowHowFlyIn), but MountCapability.dbc also checks SKILL_RIDING.
+        // AddSpell() may not raise SKILL_RIDING for a riding spell in this
+        // core, so set the value explicitly (same as BotFactory::
+        // InitMountSpells): Artisan (300) keeps the premium mounts at their
+        // 280% speed instead of the Expert 150% tier.
+        if (!player->HasSpell(RIDING_ARTISAN))
+            player->LearnSpell(RIDING_ARTISAN, false);
+        if (player->GetPureSkillValue(SKILL_RIDING) < 300)
+            player->SetSkill(SKILL_RIDING, 0, 300, 300);
+
+        bool const hadWisdom = player->HasSpell(WISDOM_OF_THE_FOUR_WINDS);
+        if (!hadWisdom)
+            player->LearnSpell(WISDOM_OF_THE_FOUR_WINDS, false);
+
+        if (hadWisdom)
+            BattlePaySendText(player, "You already have the Pandaria flying licence; the mount is in your bags.");
+        else
+            BattlePaySendText(player, "Thanks for supporting the project, you can now fly in Pandaria.");
+
+        // Cloud Serpent Riding (130487) is the separate licence the Cloud
+        // Serpent mounts need; harmless for the direhorn packages.
+        if (sSpellMgr->GetSpellInfo(CLOUD_SERPENT_RIDING) && !player->HasSpell(CLOUD_SERPENT_RIDING))
+            player->LearnSpell(CLOUD_SERPENT_RIDING, false);
+
+        player->DestroyItemCount(item->GetEntry(), 1, true);
+        player->SaveToDB();
+        return true;
+    }
+};
+
 // alex:582-605
 void AddSC_battle_pay_items()
 {
@@ -422,4 +484,5 @@ void AddSC_battle_pay_items()
     new battle_pay_service<AT_LOGIN_CUSTOMIZE>("battle_pay_service_customize");
     new battle_pay_boost_profession_base<true>("battle_pay_boost_profession");
     new battle_pay_boost_profession_base<false>("battle_pay_boost_profession_small");
+    new battle_pay_service_pandaria_flying();
 }

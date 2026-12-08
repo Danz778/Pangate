@@ -321,6 +321,7 @@ class Quest
         void LoadQuestObjectiveVisualEffect(Field* fields);
 
         uint32 XPValue(Player const* player) const;
+        static uint32 RoundXPValue(uint32 xp);
 
         bool HasFlag(QuestFlags flag) const { return (_flags & uint32(flag)) != 0; }
         bool HasFlagEx(QuestFlagsEx flag) const { return (_flagsEx & uint32(flag)) != 0; }

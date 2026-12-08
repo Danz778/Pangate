@@ -3500,6 +3500,7 @@ protected:
     boost::dynamic_bitset<uint8> _completedQuestBits;
 
     SkillStatusMap mSkillStatus;
+    uint8 m_fishingSteps = 0;
 
     uint32 m_GuildIdInvited;
     uint32 m_ArenaTeamIdInvited;

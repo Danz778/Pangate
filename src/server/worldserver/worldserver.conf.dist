@@ -151,7 +151,7 @@ PlayerbotsDatabaseInfo = "127.0.0.1;3306;root;root;playerbots"
 
 LoginDatabase.WorkerThreads     = 1
 WorldDatabase.WorkerThreads     = 1
-CharacterDatabase.WorkerThreads = 1
+CharacterDatabase.WorkerThreads = 2
 PlayerbotsDatabase.WorkerThreads = 2
 
 #
@@ -200,7 +200,7 @@ BindIP = "0.0.0.0"
 #                      - World socket networking
 #        Default:     2
 
-ThreadPool = 4
+ThreadPool = 2
 
 #
 #    CMakeCommand
@@ -382,7 +382,7 @@ ChangeWeatherInterval = 1200000
 #        Description: Time (in milliseconds) for player save interval.
 #        Default:     900000 - (15 min)
 
-PlayerSaveInterval = 900000
+PlayerSaveInterval = 600000
 
 #
 #    PlayerSave.Stats.MinLevel
@@ -1086,7 +1086,7 @@ Instance.ResetTimeDay = 3
 #                     0       - (Disabled, Instance maps are kept in memory until the instance
 #                               resets)
 
-Instance.UnloadDelay = 1800000
+Instance.UnloadDelay = 600000
 
 #
 #    InstancesResetAnnounce
@@ -3961,7 +3961,7 @@ Logger.sql.sql=5,Console DBErrors
 #        Default:     0 - (Disabled)
 #                     1 - (Enabled)
 
-Log.Async.Enable = 0
+Log.Async.Enable = 1
 
 #
 ###################################################################################################

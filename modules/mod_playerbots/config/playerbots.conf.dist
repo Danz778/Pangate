@@ -104,8 +104,8 @@ AiPlayerbot.RandomBotAccountCount = 20
 AiPlayerbot.RandomBotAccountSlackPct = 20
 
 # Randombot count
-AiPlayerbot.MinRandomBots = 39
-AiPlayerbot.MaxRandomBots = 79
+AiPlayerbot.MinRandomBots = 80
+AiPlayerbot.MaxRandomBots = 100
 
 # Delete all random bot accounts (reset randombots)
 AiPlayerbot.DeleteRandomBotAccounts = 0
@@ -478,11 +478,11 @@ AiPlayerbot.LootDelay = 1000
 
 # Distances are in yards
 AiPlayerbot.FarDistance = 20.0
-AiPlayerbot.SightDistance = 100.0
+AiPlayerbot.SightDistance = 80.0
 AiPlayerbot.SpellDistance = 28.5
 AiPlayerbot.ShootDistance = 5.0
-AiPlayerbot.ReactDistance = 150.0
-AiPlayerbot.GrindDistance = 75.0
+AiPlayerbot.ReactDistance = 100.0
+AiPlayerbot.GrindDistance = 60.0
 AiPlayerbot.HealDistance = 38.5
 AiPlayerbot.LootDistance = 15.0
 AiPlayerbot.FleeDistance = 5.0
@@ -492,7 +492,7 @@ AiPlayerbot.FollowDistance = 1.5
 AiPlayerbot.WhisperDistance = 6000.0
 AiPlayerbot.ContactDistance = 0.45
 AiPlayerbot.AoeRadius = 10
-AiPlayerbot.RpgDistance = 200
+AiPlayerbot.RpgDistance = 120
 AiPlayerbot.AggroDistance = 22
 
 #
@@ -1225,7 +1225,7 @@ AiPlayerbot.PetChatCommandDebug = 0
 # This value is only applied to inactive areas where no real-players are detected, when
 # real-players are nearby, friend, group, guild, bg, instances etc the value is always
 # enforced to 100%
-AiPlayerbot.BotActiveAlone = 10
+AiPlayerbot.BotActiveAlone = 8
 AiPlayerbot.BotActiveAloneDurationSeconds = 30
 
 # Force botActiveAlone when bot is ... of real player
@@ -1246,8 +1246,8 @@ AiPlayerbot.BotActiveAloneForceWhenInGuild = 1
 #   MaxLevel - only apply scaling when level is lower or equal of max(bot)Level
 #
 AiPlayerbot.botActiveAloneSmartScale = 1
-AiPlayerbot.botActiveAloneSmartScaleDiffLimitfloor = 50
-AiPlayerbot.botActiveAloneSmartScaleDiffLimitCeiling = 200
+AiPlayerbot.botActiveAloneSmartScaleDiffLimitfloor = 40
+AiPlayerbot.botActiveAloneSmartScaleDiffLimitCeiling = 120
 AiPlayerbot.botActiveAloneSmartScaleWhenMinLevel = 1
 # 90 (AC: 80): the 5.4.8 level cap.
 AiPlayerbot.botActiveAloneSmartScaleWhenMaxLevel = 90
@@ -1295,13 +1295,13 @@ AiPlayerbot.EnableNewRpgStrategy = 1
 # #201 (#618): values aligned to AC mod-playerbots (AC conf.dist); DuelSpot is new (AC 0, this server 10).
 AiPlayerbot.RpgStatusProbWeight.WanderRandom = 15
 AiPlayerbot.RpgStatusProbWeight.GoGrind = 15
-AiPlayerbot.RpgStatusProbWeight.GoCamp = 10
-AiPlayerbot.RpgStatusProbWeight.WanderNpc = 20
-AiPlayerbot.RpgStatusProbWeight.DoQuest = 60
-AiPlayerbot.RpgStatusProbWeight.TravelFlight = 15
-AiPlayerbot.RpgStatusProbWeight.Rest = 5
-AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 10
-AiPlayerbot.RpgStatusProbWeight.DuelSpot = 10
+AiPlayerbot.RpgStatusProbWeight.GoCamp = 5
+AiPlayerbot.RpgStatusProbWeight.WanderNpc = 15
+AiPlayerbot.RpgStatusProbWeight.DoQuest = 40
+AiPlayerbot.RpgStatusProbWeight.TravelFlight = 10
+AiPlayerbot.RpgStatusProbWeight.Rest = 10
+AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 5
+AiPlayerbot.RpgStatusProbWeight.DuelSpot = 5
 
 # #843 (MoP/Cata extension, owner 2026-10-16, BEYOND AC): quest hub search. Cataclysm rebuilt the old zones as
 # chains: the givers at a hub often offer nothing until a chain starter elsewhere in the zone is done (Razor Hill's
@@ -1315,7 +1315,7 @@ AiPlayerbot.RpgStatusProbWeight.DuelSpot = 10
 #    Default: 1
 AiPlayerbot.RpgQuestHubSearchEnable = 1
 #    Default: 2500 (yards, the radius AC's GoCamp uses for a level 6+ bot)
-AiPlayerbot.RpgQuestHubSearchRadius = 2500
+AiPlayerbot.RpgQuestHubSearchRadius = 1500
 
 # #945 (BEYOND AC, this fork only): town errands. AC bots reach repairers, vendors, trainers, auctioneers, bankers and
 # stable masters only by chance (WANDER_NPC). With this on, at the IDLE status draw a bot that needs it walks (GoCamp
@@ -1336,7 +1336,7 @@ AiPlayerbot.RpgTownErrandEnable = 1
 #    Default: 400 (yards, the first search ring; capped at RpgTownErrandRadius; 0 = search the full radius at once)
 AiPlayerbot.RpgTownErrandNearRadius = 400
 #    Default: 1200 (yards, the widest ring; #945: was 2500, 27 of 44 unfinished errands timed out on 25-min trips)
-AiPlayerbot.RpgTownErrandRadius = 1200
+AiPlayerbot.RpgTownErrandRadius = 800
 #    Default: 1800 (seconds between two errands of one bot)
 AiPlayerbot.RpgTownErrandCooldown = 1800
 #    Default: 10 (percent of the IDLE draws that start a random errand, once the cooldown is over)
@@ -1346,7 +1346,7 @@ AiPlayerbot.RpgTownErrandStayMin = 15
 #    Default: 45 (seconds, maximum)
 AiPlayerbot.RpgTownErrandStayMax = 45
 #    Default: 3 (bots on an errand to one NPC at the same time)
-AiPlayerbot.RpgTownErrandMaxBotsPerNpc = 3
+AiPlayerbot.RpgTownErrandMaxBotsPerNpc = 2
 # A random errand first draws ONE category by these weights (relative, 0 = never), then searches that category (near ring,
 # then far ring); when it finds none the bot falls to the next category drawn by weight. Needs (repair, sell, a learnable
 # profession rank) keep priority. Stable masters only for hunters, guild banks only for guilded bots, profession trainers
@@ -1363,7 +1363,7 @@ AiPlayerbot.RpgTownErrandWeightBank = 20
 AiPlayerbot.RpgTownErrandWeightMailbox = 6
 # How far (yd) a drawn auction or bank errand searches for an auctioneer / banker before falling through to the next
 # category (both stand only in capitals and a few towns; the other errands use RpgTownErrandRadius).
-AiPlayerbot.RpgTownErrandAuctionRadius = 4000
+AiPlayerbot.RpgTownErrandAuctionRadius = 2000
 # #1004 (BEYOND AC): far errands travel like a player. A pick farther than this (yards) first flies to the flight node
 # nearest the NPC (the bot walks to its nearest flight master, then the TRAVEL_FLIGHT taxi), then walks the rest; used only
 # when that shortens the walk to under 60%. The time allowed is no longer fixed: 10 min + distance / 3 yd/s, at most 45 min,
@@ -1547,7 +1547,7 @@ AiPlayerbot.DuelSpot.OrgrimmarGateMax.Team = 2
 AiPlayerbot.DuelSpot.OrgrimmarGateMax.MinLevel = 0
 AiPlayerbot.DuelSpot.OrgrimmarGateMax.MaxLevel = 0
 AiPlayerbot.DuelSpot.OrgrimmarGateMax.Bots = 15
-AiPlayerbot.DuelSpot.OrgrimmarGateMax.AlwaysActive = 1
+AiPlayerbot.DuelSpot.OrgrimmarGateMax.AlwaysActive = 0
 AiPlayerbot.DuelSpot.OrgrimmarGateMax.AllowPvpProhibitedZone = 0
 
 # RazorHill - Razor Hill (area 362, flags 0x40304040).
@@ -1563,7 +1563,7 @@ AiPlayerbot.DuelSpot.RazorHill.Team = 2
 AiPlayerbot.DuelSpot.RazorHill.MinLevel = 5
 AiPlayerbot.DuelSpot.RazorHill.MaxLevel = 9
 AiPlayerbot.DuelSpot.RazorHill.Bots = 10
-AiPlayerbot.DuelSpot.RazorHill.AlwaysActive = 1
+AiPlayerbot.DuelSpot.RazorHill.AlwaysActive = 0
 AiPlayerbot.DuelSpot.RazorHill.AllowPvpProhibitedZone = 0
 
 # SenjinVillage - Sen'jin Village (area 367, flags 0x40304040).
@@ -1579,7 +1579,7 @@ AiPlayerbot.DuelSpot.SenjinVillage.Team = 2
 AiPlayerbot.DuelSpot.SenjinVillage.MinLevel = 5
 AiPlayerbot.DuelSpot.SenjinVillage.MaxLevel = 7
 AiPlayerbot.DuelSpot.SenjinVillage.Bots = 5
-AiPlayerbot.DuelSpot.SenjinVillage.AlwaysActive = 1
+AiPlayerbot.DuelSpot.SenjinVillage.AlwaysActive = 0
 AiPlayerbot.DuelSpot.SenjinVillage.AllowPvpProhibitedZone = 0
 
 # Goldshire - Goldshire (area 87, flags 0x40304040).
@@ -1595,7 +1595,7 @@ AiPlayerbot.DuelSpot.Goldshire.Team = 1
 AiPlayerbot.DuelSpot.Goldshire.MinLevel = 5
 AiPlayerbot.DuelSpot.Goldshire.MaxLevel = 12
 AiPlayerbot.DuelSpot.Goldshire.Bots = 10
-AiPlayerbot.DuelSpot.Goldshire.AlwaysActive = 1
+AiPlayerbot.DuelSpot.Goldshire.AlwaysActive = 0
 AiPlayerbot.DuelSpot.Goldshire.AllowPvpProhibitedZone = 0
 
 # IronforgeGate - Gates of Ironforge (area 809, flags 0x40204040).
@@ -2338,7 +2338,7 @@ AiPlayerbot.FastReactInBG = 1
 #
 
 # All In seconds
-AiPlayerbot.RandomBotUpdateInterval = 20
+AiPlayerbot.RandomBotUpdateInterval = 30
 AiPlayerbot.RandomBotCountChangeMinInterval = 43200
 AiPlayerbot.RandomBotCountChangeMaxInterval = 43200
 # Minimum and maximum seconds a randombot will stay online before logging out. 4-8 hours reads like a real player's
@@ -2350,7 +2350,7 @@ AiPlayerbot.MaxRandomBotInWorldTime = 28800
 AiPlayerbot.MinRandomBotRandomizeTime = 7200
 AiPlayerbot.MaxRandomBotRandomizeTime = 1209600
 # Random bots per tick: lower = gentler login ramp (blocking DB load of each character, AI init), slower to fill up.
-AiPlayerbot.RandomBotsPerInterval = 20
+AiPlayerbot.RandomBotsPerInterval = 5
 AiPlayerbot.MinRandomBotReviveTime = 60
 AiPlayerbot.MaxRandomBotReviveTime = 300
 AiPlayerbot.MinRandomBotTeleportInterval = 3600

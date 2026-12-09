@@ -114,6 +114,7 @@ void HeapProf_MeasureEnd(int64_t& bytes, int64_t& count);
 #include "VMapFactory.h"
 #include "VMapManager2.h"
 #include <boost/asio/ip/address.hpp>
+#include <thread>
 #include "CharacterCache.h"
 #ifdef ELUNA
 #include "LuaEngine.h"
@@ -1378,6 +1379,12 @@ void World::LoadConfigSettings(bool reload)
     m_int_configs[CONFIG_INTERVAL_LOG_UPDATE] = sConfigMgr->GetIntDefault("RecordUpdateTimeDiffInterval", 60000);
     m_int_configs[CONFIG_MIN_LOG_UPDATE] = sConfigMgr->GetIntDefault("MinRecordUpdateTimeDiff", 100);
     m_int_configs[CONFIG_NUMTHREADS] = sConfigMgr->GetIntDefault("MapUpdate.Threads", 1);
+    // Never spawn more map-update threads than the host can run: on a small VPS the extra
+    // threads only add context switches and allocator contention, they do not make maps go
+    // faster. The configured value is kept when it already fits (or when detection fails).
+    if (uint32 hwThreads = std::thread::hardware_concurrency())
+        if (m_int_configs[CONFIG_NUMTHREADS] > int32(hwThreads))
+            m_int_configs[CONFIG_NUMTHREADS] = int32(hwThreads);
     m_int_configs[CONFIG_MAX_RESULTS_LOOKUP_COMMANDS] = sConfigMgr->GetIntDefault("Command.LookupMaxResults", 0);
 
     // chat logging

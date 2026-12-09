@@ -67,9 +67,42 @@
 #include <boost/dll/runtime_symbol_info.hpp>
 #include <boost/filesystem/operations.hpp>
 #include <boost/program_options.hpp>
+#include <thread>
+
+#if defined(__linux__)
+#include <fstream>
+#include <sstream>
+#include <string>
+#endif
 
 using namespace boost::program_options;
 namespace fs = boost::filesystem;
+
+#if defined(__linux__)
+// dep/jemalloc is linked into the Linux server and replaces the system allocator. Its stock
+// settings keep freed pages for 10 s and size the arena pool from the host's core count, which
+// on a small VPS leaves a few hundred MB of RSS that never goes back to the OS. Four arenas with
+// a 1 s dirty/muzzy decay return that memory earlier; this only changes allocator behaviour, not
+// game logic. A MALLOC_CONF environment variable still overrides every value here.
+const char* malloc_conf __attribute__((used)) = "narenas:4,dirty_decay_ms:1000,muzzy_decay_ms:1000";
+
+static uint64 GetCurrentRssBytes()
+{
+    std::ifstream status("/proc/self/status");
+    std::string line;
+    while (std::getline(status, line))
+    {
+        if (line.rfind("VmRSS:", 0) != 0)
+            continue;
+
+        std::istringstream value(line.substr(6));
+        uint64 kb = 0;
+        value >> kb;
+        return kb * 1024;
+    }
+    return 0;
+}
+#endif
 
 #ifndef _TRINITY_CORE_CONFIG
 # define _TRINITY_CORE_CONFIG  "worldserver.conf"
@@ -131,6 +164,10 @@ variables_map GetConsoleArguments(int argc, char** argv, fs::path& configFile, s
 /// Launch the Trinity server
 extern int main(int argc, char** argv)
 {
+#if defined(__linux__)
+    // Strong reference so --gc-sections cannot drop the jemalloc config symbol above.
+    (void)malloc_conf;
+#endif
     // Trinity::Impl::CurrentServerProcessHolder::_type = SERVER_PROCESS_WORLDSERVER;
     signal(SIGABRT, &Trinity::AbortHandler);    
 
@@ -248,6 +285,11 @@ extern int main(int argc, char** argv)
 
     // Start the Boost based thread pool
     int numThreads = sConfigMgr->GetIntDefault("ThreadPool", 1);
+    // Cap the network thread pool at the core count, same reasoning as MapUpdate.Threads:
+    // beyond that the threads only compete for the same cores.
+    if (uint32 hwThreads = std::thread::hardware_concurrency())
+        if (numThreads > (int)hwThreads)
+            numThreads = (int)hwThreads;
     if (numThreads < 1)
         numThreads = 1;
 
@@ -508,8 +550,14 @@ void WorldUpdateLoop()
             uint32 elapsed = getMSTimeDiff(perfLastLog, now);
             if (elapsed >= perfLogIntervalMs)
             {
+#if defined(__linux__)
+                TC_LOG_INFO("perf", "WorldUpdateLoop: %.2f loops/s, avg %.1f ms, max %u ms over %u ms (%u loops), RSS %llu MB",
+                            perfLoops * 1000.0 / elapsed, double(perfSumDiff) / perfLoops, perfMaxDiff, elapsed, perfLoops,
+                            (unsigned long long)(GetCurrentRssBytes() / (1024 * 1024)));
+#else
                 TC_LOG_INFO("perf", "WorldUpdateLoop: %.2f loops/s, avg %.1f ms, max %u ms over %u ms (%u loops)",
                             perfLoops * 1000.0 / elapsed, double(perfSumDiff) / perfLoops, perfMaxDiff, elapsed, perfLoops);
+#endif
                 perfLastLog = now;
                 perfLoops = 0;
                 perfMaxDiff = 0;

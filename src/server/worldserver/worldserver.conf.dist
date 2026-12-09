@@ -348,23 +348,27 @@ SessionAddDelay = 10000
 #
 #    GridCleanUpDelay
 #        Description: Time (in milliseconds) grid clean up delay.
-#        Default:     300000 - (5 minutes)
+#        Default:     120000 - (2 minutes, unloads idle grids sooner and keeps RSS lower)
+#                     300000 - (upstream/TC default, 5 minutes)
 
-GridCleanUpDelay = 300000
+GridCleanUpDelay = 120000
 
 #
 #    MinWorldUpdateTime
 #        Description: Minimum time (milliseconds) between world update ticks (for mostly idle servers).
-#        Default:     1 - (0.001 second)
+#        Default:     10 - (0.01 second, ~100 Hz; full CPU work is driven by MapUpdateInterval)
+#                     1  - (upstream/TC default, up to 1000 wakeups per second)
 
-MinWorldUpdateTime = 1
+MinWorldUpdateTime = 10
 
 #
 #    MapUpdateInterval
-#        Description: Time (milliseconds) for map update interval.
-#        Default:     10 - (0.01 second)
+#        Description: Time (milliseconds) for map update interval. Raising it lowers the map/AI
+#                     tick rate and CPU under a bot population; 10 keeps upstream (AC/TC) timing.
+#        Default:     20 - (0.02 second, ~50 Hz, lower CPU)
+#                     10 - (upstream/TC default, ~100 Hz)
 
-MapUpdateInterval = 10
+MapUpdateInterval = 20
 
 #
 #    ChangeWeatherInterval
@@ -481,6 +485,8 @@ MaxCoreStuckTime = 0
 #        Description: Interval (in seconds) at which the world loop logs its achieved loop
 #                     rate and the average/worst loop time to the "perf" logger. Useful for
 #                     measuring tick performance under a heavy playerbot population.
+#                     On Linux the same line also reports the RSS of the process.
+#                     Enable the "perf" logger to see it, e.g. "Logger.perf=3,Console Server".
 #        Default:     0 - (Disabled)
 
 WorldUpdateTimeLogInterval = 0

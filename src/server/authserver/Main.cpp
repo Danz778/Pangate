@@ -52,6 +52,12 @@
 using namespace boost::program_options;
 namespace fs = boost::filesystem;
 
+#if defined(__linux__)
+// Same jemalloc tuning as worldserver/Main.cpp: keep the Linux allocator from holding several
+// hundred MB of freed pages on a small VPS. MALLOC_CONF in the environment overrides it.
+const char* malloc_conf __attribute__((used)) = "narenas:4,dirty_decay_ms:1000,muzzy_decay_ms:1000";
+#endif
+
 #ifndef _TRINITY_REALM_CONFIG
 # define _TRINITY_REALM_CONFIG  "authserver.conf"
 #endif
@@ -82,6 +88,10 @@ variables_map GetConsoleArguments(int argc, char** argv, fs::path& configFile, s
 /// Launch the auth server
 int main(int argc, char** argv)
 {
+#if defined(__linux__)
+    // Strong reference so --gc-sections cannot drop the jemalloc config symbol above.
+    (void)malloc_conf;
+#endif
     signal(SIGABRT, &Trinity::AbortHandler);
     // Command line parsing to get the configuration file name
     auto configFile = fs::absolute(_TRINITY_REALM_CONFIG);

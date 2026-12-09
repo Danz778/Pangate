@@ -3227,3 +3227,10 @@ AiPlayerbot.TargetPosRecalcDistance = 0.1
 
 # Allow bots to be summoned near innkeepers
 AiPlayerbot.SummonAtInnkeepersEnabled = 1
+
+# RAID RUNNER SETTINGS
+AiPlayerbot.RaidSize = 10
+AiPlayerbot.RaidMinTank = 2
+AiPlayerbot.RaidMinHealer = 3
+AiPlayerbot.RaidMinDps = 5
+AiPlayerbot.RaidMaxBots = 0

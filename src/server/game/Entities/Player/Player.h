@@ -2566,7 +2566,7 @@ public:
     float CalculateReputationGain(ReputationSource source, uint32 creatureOrQuestLevel, int32 rep, int32 faction, bool noQuestBonus = false);
 
     void UpdateSkillsForLevel();
-    void UpdateSkillsToMaxSkillsForLevel();             // for .levelup
+    void UpdateSkillsToMaxSkillsForLevel();             // for .levelup / CONFIG_ALWAYS_MAXSKILL
     void ModifySkillBonus(uint32 skillid, int32 val, bool talent);
 
     BattlePetMgr& GetBattlePetMgr()

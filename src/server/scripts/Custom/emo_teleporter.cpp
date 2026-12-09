@@ -455,8 +455,9 @@ static constexpr uint32 TRANSMOG_NPC_ENTRY = 190011;
 #define ERROR_COMBAT	"|cffff0000You are in combat|r"
 #define ERROR_NO_GOLD	"|cffff0000Not enough gold|r"
 
-bool Custom_FactCheck (uint32 Fact, unsigned char Key)
+bool Custom_FactCheck (Player* pPlayer, unsigned char Key)
 {
+    uint32 Fact = pPlayer->GetTeam();
     bool Show = false;
     switch (pandariq[Key].faction)
     {
@@ -472,7 +473,14 @@ bool Custom_FactCheck (uint32 Fact, unsigned char Key)
             Show = true;
         break;
     }
-    return (Show);
+
+    // Pandaren that have not chosen a faction yet are team-neutral, so they must
+    // only ever see faction-agnostic ("Both") teleport rows; once a faction is
+    // chosen the team value switches to HORDE/ALLIANCE and the exact-side rows appear.
+    if (pandariq[Key].faction != 0 && Fact != HORDE && Fact != ALLIANCE)
+        Show = false;
+
+    return Show;
 }
 
 uint32 Custom_GetText (uint32 menu, Player* pPlayer)
@@ -720,7 +728,7 @@ void Custom_GetMenu (Player* pPlayer, Creature* pCreature, uint32 Key)
     {
         if (ENDMENU && pandariq[i].menu_id != Key)
             break;
-        if (pandariq[i].menu_id == Key && pPlayer->GetLevel() >= pandariq[i].level && Custom_FactCheck(pPlayer->GetTeam(), i))
+        if (pandariq[i].menu_id == Key && pPlayer->GetLevel() >= pandariq[i].level && Custom_FactCheck(pPlayer, i))
         {
             uint32 cost = pandariq[i].next_menu_id != 0 ? 0 : Custom_LeafCost(i);
             if (pandariq[i].next_menu_id != 0)
@@ -785,6 +793,16 @@ class npc_world_teleporter : public CreatureScript
             return true;
 
         uint32 Key = pandariq[uiAction].next_menu_id;
+
+        // Re-validate the selected row before charging gold / teleporting or running
+        // a paid service: the client can send any gossip action, so menu-time filtering
+        // alone is not enough to keep out level/faction gated rows.
+        if (pandariq[uiAction].level > pPlayer->GetLevel() || !Custom_FactCheck(pPlayer, uiAction))
+        {
+            Custom_GetMenu(pPlayer, pCreature, pandariq[uiAction].menu_id);
+            return true;
+        }
+
         if (Key == 0) // if no next_menu_id, then teleport to coords
         {
             if (pandariq[uiAction].map >= SVC_BASE)

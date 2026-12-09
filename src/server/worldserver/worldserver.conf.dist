@@ -2557,10 +2557,12 @@ Stats.Limits.Crit  = 95.0
 #
 #    AutoBroadcast.On
 #        Description: Enable auto broadcast.
-#        Default:     0 - (Disabled)
-#                     1 - (Enabled)
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#        Note: The seed rows live in the auth DB `autobroadcast` table
+#              (see sql/updates/master/auth/2026_12_03_02_auth_autobroadcast.sql).
 
-AutoBroadcast.On = 0
+AutoBroadcast.On = 1
 
 #
 #    AutoBroadcast.Center

@@ -5,6 +5,7 @@
 
 #include "Chat.h"
 #include "Creature.h"
+#include "DatabaseEnv.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Pet.h"
@@ -29,7 +30,8 @@ enum HunterPetVendorGossip
 
 // Pet entry + price (gold / battle coins) table. Edit this list to change available pets.
 // priceCopper: gold price in copper (1 gold = 10000); 0 = not for sale with gold.
-// priceBattleCoins: battle coins price; 0 = not for sale with battle coins, >0 = expensive pet bought with battle coins.
+// priceBattleCoins: battle coins (account.dp donation coins) price; 0 = not for sale with coins,
+// >0 = expensive pet bought with battle coins.
 // Adjust creature IDs to valid tameable NPC entries in your world DB.
 struct HunterPetForSale
 {
@@ -41,8 +43,63 @@ struct HunterPetForSale
     bool needsTome = false;         // Primal Direhorn: requires Ancient Tome of Dinomancy (item 94232)
 };
 
-// Battle coins (the PvP currency, Conquest Points) used to buy expensive hunter pets.
-static constexpr uint32 HUNTER_PET_BATTLE_COIN_CURRENCY = 390;
+// Battle coins are the account-wide donation coins (account.dp in the auth DB),
+// the same currency the in-game shop charges. They are deliberately not a PvP
+// currency: buying a pet must never spend Conquest/Honor Points.
+namespace
+{
+    uint32 GetAccountBattleCoins(Player* player)
+    {
+        WorldSession* session = player->GetSession();
+        if (!session)
+            return 0;
+
+        QueryResult result = LoginDatabase.PQuery("SELECT dp FROM account WHERE id = %u", session->GetAccountId());
+        if (!result)
+            return 0;
+
+        return result->Fetch()[0].GetUInt32();
+    }
+
+    bool HasAccountBattleCoins(Player* player, uint32 cost)
+    {
+        return GetAccountBattleCoins(player) >= cost;
+    }
+
+    void AddAccountBattleCoins(Player* player, uint32 amount)
+    {
+        WorldSession* session = player->GetSession();
+        if (!session || !amount)
+            return;
+
+        LoginDatabase.DirectPExecute("UPDATE account SET dp = dp + %u WHERE id = %u", amount, session->GetAccountId());
+    }
+
+    // The guarded UPDATE keeps the balance from going negative even if the
+    // balance changed after the menu was built. A failure is refunded so the
+    // purchase is all-or-nothing.
+    bool TakeAccountBattleCoins(Player* player, uint32 cost)
+    {
+        WorldSession* session = player->GetSession();
+        if (!session)
+            return false;
+
+        uint32 before = GetAccountBattleCoins(player);
+        if (before < cost)
+            return false;
+
+        LoginDatabase.DirectPExecute("UPDATE account SET dp = dp - %u WHERE id = %u AND dp >= %u",
+            cost, session->GetAccountId(), cost);
+
+        if (GetAccountBattleCoins(player) != before - cost)
+        {
+            AddAccountBattleCoins(player, cost);
+            return false;
+        }
+
+        return true;
+    }
+}
 
 static std::vector<HunterPetForSale> const& GetHunterPetsForSale()
 {
@@ -210,8 +267,8 @@ public:
                 return true;
             }
 
-            // Check battle coins balance (Conquest Points as battle coins)
-            if (!player->HasCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, petInfo.priceBattleCoins))
+            // Check battle coins balance (account.dp donation coins, not Conquest)
+            if (!HasAccountBattleCoins(player, petInfo.priceBattleCoins))
             {
                 ChatHandler(player->GetSession()).SendSysMessage("You do not have enough Battle Coins for this pet.");
                 CloseGossipMenuFor(player);
@@ -234,11 +291,16 @@ public:
                 return true;
             }
 
-            player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, -(int32)petInfo.priceBattleCoins);
+            if (!TakeAccountBattleCoins(player, petInfo.priceBattleCoins))
+            {
+                ChatHandler(player->GetSession()).SendSysMessage("You do not have enough Battle Coins for this pet.");
+                CloseGossipMenuFor(player);
+                return true;
+            }
 
             if (!CreateHunterPet(player, petInfo.creatureEntry))
             {
-                player->ModifyCurrency(HUNTER_PET_BATTLE_COIN_CURRENCY, (int32)petInfo.priceBattleCoins);
+                AddAccountBattleCoins(player, petInfo.priceBattleCoins);
                 ChatHandler(player->GetSession()).SendSysMessage("Failed to create pet. Please try again.");
                 CloseGossipMenuFor(player);
                 return true;

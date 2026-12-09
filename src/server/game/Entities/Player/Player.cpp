@@ -6341,7 +6341,9 @@ void Player::UpdateSkillsForLevel()
             {
                 uint16 max = GetUInt16Value(PLAYER_FIELD_SKILL + SKILL_MAX_RANK_OFFSET + field, offset);
 
-                if (max != 1)
+                // Skip trainable lockpicking: only level-scaled skills (e.g. Defense) are
+                // auto-raised; a rogue must actually spend skill points on lockpicking.
+                if (max != 1 && entry->SkillID != SKILL_LOCKPICKING)
                 {
                     SetUInt16Value(PLAYER_FIELD_SKILL + SKILL_RANK_OFFSET + field, offset, maxSkill);
                     SetUInt16Value(PLAYER_FIELD_SKILL + SKILL_MAX_RANK_OFFSET + field, offset, maxSkill);
@@ -6368,10 +6370,10 @@ void Player::UpdateSkillsToMaxSkillsForLevel()
         if (!entry)
             continue;
 
+        // Professions and riding are capped by their own tier and must keep
+        // levelling normally; everything else here is level-scaled (weapon
+        // skills, Defense, Lockpicking).
         if (IsProfessionOrRidingSkill(entry->SkillID))
-            continue;
-
-        if (IsWeaponSkill(entry->SkillID))
             continue;
 
         uint16 field = itr->second.pos / 2;
@@ -6381,7 +6383,11 @@ void Player::UpdateSkillsToMaxSkillsForLevel()
 
         if (max > 1)
         {
-            SetUInt16Value(PLAYER_FIELD_SKILL + SKILL_MAX_RANK_OFFSET + field, offset, max);
+            // Raise the current rank, not only SKILL_MAX_RANK: the old code
+            // rewrote SKILL_MAX_RANK with its own value, so .levelup,
+            // CONFIG_ALWAYS_MAXSKILL and the teleporter's paid service never
+            // actually maxed a weapon skill.
+            SetUInt16Value(PLAYER_FIELD_SKILL + SKILL_RANK_OFFSET + field, offset, max);
 
             if (itr->second.uState != SKILL_NEW)
                 itr->second.uState = SKILL_CHANGED;

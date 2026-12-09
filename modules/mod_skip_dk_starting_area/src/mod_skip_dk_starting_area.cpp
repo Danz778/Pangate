@@ -151,7 +151,7 @@ namespace
         if (!g_config.weaponEnchantment)
             return;
 
-        for (uint32 itemId : { ITEM_GREATSWORD_OF_THE_EBON_BLADE, 38633, 38707 })
+        for (uint32 itemId : { ITEM_GREATSWORD_OF_THE_EBON_BLADE, 38633u, 38707u })
         {
             Item* item = player->GetItemByEntry(itemId);
             if (!item)

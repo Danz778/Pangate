@@ -119,18 +119,18 @@ static constexpr uint32 PROFESSION_OPEN_COST = 2000;
 Lokacii pandariq [] = // key = i & Key
 {
     // Main menu
-    {MENU_MAIN, MENU_CITIES,            ICON_MENU,    "|TInterface/ICONS/Achievement_bg_masterofallbgs:32:32|t|r|cff040414 Cities",           0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_EK,          ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_EasternKingdoms_01:32:32|t|r|cff040414 Eastern Kingdoms", 0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_KALIMDOR,    ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Kalimdor_01:32:32|t|r|cff040414 Kalimdor",         0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_OUTLAND,     ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Outland_01:32:32|t|r|cff040414 Outland",          0, 58,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_NORTHREND,   ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Northrend_01:32:32|t|r|cff040414 Northrend",        0, 68,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_CATA,        ICON_MENU,    "|TInterface/ICONS/achievement_zone_cataclysm:32:32|t|r|cff040414 Cataclysm",        0, 80,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_ZONES_PANDARIA,    ICON_MENU,    "|TInterface/ICONS/achievement_zone_jadeforest:32:32|t|r|cff040414 Pandaria",         0, 85,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_DUNGEONS,          ICON_DUNGEON, "|TInterface/ICONS/INV_Misc_Key_02:32:32|t|r|cff040414 Dungeons",         0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_RAIDS,             ICON_DUNGEON, "|TInterface/ICONS/INV_Misc_Key_03:32:32|t|r|cff040414 Raids",            0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_WORLD_BOSSES,      ICON_DUNGEON, "|TInterface/ICONS/Achievement_Boss_Anubarak:32:32|t|r|cff040414 World Bosses",     0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_SERVICES,          ICON_SERVICE, "|TInterface/ICONS/INV_Misc_Coin_01:32:32|t|r|cff040414 Services",         0,  0,  0, 0, 0, 0, 0, 0},
-    {MENU_MAIN, MENU_PVP,               ICON_DUNGEON, "|TInterface/ICONS/Achievement_PVP_A_A:32:32|t|r|cff040414 PvP",              0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_CITIES,            ICON_MENU,    "|TInterface/ICONS/Achievement_bg_masterofallbgs:16:16|t|r|cff040414 Cities",           0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_EK,          ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_EasternKingdoms_01:16:16|t|r|cff040414 Eastern Kingdoms", 0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_KALIMDOR,    ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Kalimdor_01:16:16|t|r|cff040414 Kalimdor",         0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_OUTLAND,     ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Outland_01:16:16|t|r|cff040414 Outland",          0, 58,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_NORTHREND,   ICON_MENU,    "|TInterface/ICONS/Achievement_Zone_Northrend_01:16:16|t|r|cff040414 Northrend",        0, 68,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_CATA,        ICON_MENU,    "|TInterface/ICONS/achievement_zone_cataclysm:16:16|t|r|cff040414 Cataclysm",        0, 80,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_ZONES_PANDARIA,    ICON_MENU,    "|TInterface/ICONS/achievement_zone_jadeforest:16:16|t|r|cff040414 Pandaria",         0, 85,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_DUNGEONS,          ICON_DUNGEON, "|TInterface/ICONS/INV_Misc_Key_02:16:16|t|r|cff040414 Dungeons",         0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_RAIDS,             ICON_DUNGEON, "|TInterface/ICONS/INV_Misc_Key_03:16:16|t|r|cff040414 Raids",            0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_WORLD_BOSSES,      ICON_DUNGEON, "|TInterface/ICONS/Achievement_Boss_Anubarak:16:16|t|r|cff040414 World Bosses",     0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_SERVICES,          ICON_SERVICE, "|TInterface/ICONS/INV_Misc_Coin_01:16:16|t|r|cff040414 Services",         0,  0,  0, 0, 0, 0, 0, 0},
+    {MENU_MAIN, MENU_PVP,               ICON_DUNGEON, "|TInterface/ICONS/Achievement_PVP_A_A:16:16|t|r|cff040414 PvP",              0,  0,  0, 0, 0, 0, 0, 0},
 
     // Cities
     {MENU_CITIES, 0, ICON_TELE, "Darnassus",         0,  0, 2,   1,  9949.56f,   2284.21f,  1341.40f, 1.59587f},

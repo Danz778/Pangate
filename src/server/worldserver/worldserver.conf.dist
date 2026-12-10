@@ -5752,8 +5752,8 @@ Load.Locales = 1
 # In-game: .rndbotsync status | reload | resync
 
 #    RndBotSync.Enabled
-#        Enable the module. Default: 1
-RndBotSync.Enabled = 1
+#        Enable the module. Default: 0 (disabled until tested on the live realm)
+RndBotSync.Enabled = 0
 
 #    RndBotSync.CheckFrequency
 #        Seconds between adjustment passes. 0 = only on player login / level-up.

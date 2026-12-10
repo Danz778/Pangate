@@ -79,7 +79,7 @@ static std::string g_RandomBotAccountPrefix = "rndbot";
 
 static void LoadConfig()
 {
-    g_Enabled = sConfigMgr->GetBoolDefault("RndBotSync.Enabled", true);
+    g_Enabled = sConfigMgr->GetBoolDefault("RndBotSync.Enabled", false);
     g_CheckFrequency = uint32(sConfigMgr->GetIntDefault("RndBotSync.CheckFrequency", 300));
     g_TargetPercent = uint32(sConfigMgr->GetIntDefault("RndBotSync.TargetPercent", 30));
     g_TargetBand = uint32(sConfigMgr->GetIntDefault("RndBotSync.TargetBand", 3));

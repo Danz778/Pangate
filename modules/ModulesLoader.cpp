@@ -22,6 +22,7 @@
 // Includes list
 void AddSC_mod_hunter_pet_vendor();
 void AddSC_mod_playerbots();
+void AddSC_mod_rndbot_sync();
 void AddSC_mod_skip_dk_starting_area();
 void AddSC_mod_skip_pandaren_starting_area();
 
@@ -34,6 +35,7 @@ void AddModulesScripts()
     // Modules
         AddSC_mod_hunter_pet_vendor();
     AddSC_mod_playerbots();
+    AddSC_mod_rndbot_sync();
     AddSC_mod_skip_dk_starting_area();
     AddSC_mod_skip_pandaren_starting_area();
 

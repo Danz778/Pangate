@@ -227,7 +227,7 @@ static bool GetRealPlayerAccountIds(std::string& accountIdsOut)
 
     uint32 prefixLength = uint32(prefix.size());
 
-    QueryResult result = LoginDatabase.Query("SELECT id FROM account WHERE LEFT(username, {}) <> '{}'", prefixLength, prefix);
+    QueryResult result = LoginDatabase.PQuery("SELECT id FROM account WHERE LEFT(username, {}) <> '{}'", prefixLength, prefix);
     if (!result)
     {
         return false;
@@ -254,7 +254,7 @@ static void RefreshRealPlayerGuildCache()
         return;
     }
 
-    QueryResult result = CharacterDatabase.Query(
+    QueryResult result = CharacterDatabase.PQuery(
         "SELECT DISTINCT gm.guildid FROM guild_member gm "
         "JOIN characters c ON c.guid = gm.guid WHERE c.account IN ({})",
         accountIds);
@@ -307,7 +307,7 @@ static void EvaluateDeathKnightGate()
     }
 
     uint32 requiredQuest = 66000 + g_DkRequiredState;
-    QueryResult result = CharacterDatabase.Query(
+    QueryResult result = CharacterDatabase.PQuery(
         "SELECT 1 FROM character_queststatus_rewarded qr "
         "JOIN characters c ON c.guid = qr.guid "
         "WHERE qr.quest = {} AND c.account IN ({}) LIMIT 1",
@@ -472,7 +472,7 @@ static bool SetBotLevelInRange(Player* bot, int lower, int upper, uint32 gearSco
         return false;
     }
 
-    if (bot->getClass() == CLASS_DEATH_KNIGHT)
+    if (bot->GetClass() == CLASS_DEATH_KNIGHT)
     {
         int const dkMinLevel = int(sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
         if (upper < dkMinLevel)

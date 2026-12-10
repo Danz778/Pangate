@@ -175,7 +175,7 @@ static void LoadSocialFriendList()
     }
     do
     {
-        g_SocialFriendsList.push_back(result->Fetch()[0].GetUInt32());
+        g_SocialFriendsList.push_back(result->Fetch()[0].GetUInt64());
     } while (result->NextRow());
 }
 
@@ -747,7 +747,7 @@ class RndBotSyncPlayerScript : public PlayerScript
 public:
     RndBotSyncPlayerScript() : PlayerScript("RndBotSyncPlayerScript") { }
 
-    void OnPlayerLogin(Player* player) override
+    void OnLogin(Player* player) override
     {
         if (!g_Enabled || !IsHumanPlayer(player))
         {
@@ -760,7 +760,7 @@ public:
         RunAdjustmentPass();
     }
 
-    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    void OnLevelChanged(Player* player, uint8 /*oldLevel*/) override
     {
         if (!g_Enabled || !IsHumanPlayer(player))
         {
@@ -785,12 +785,12 @@ public:
         };
         static ChatCommandTable commandTable =
         {
-            { "rndbotsync", rndBotSyncTable }
+            { "rndbotsync", rndBotSyncTable, rbac::RBAC_PERM_COMMAND_PMON, Console::Yes }
         };
         return commandTable;
     }
 
-    static bool HandleReload(ChatHandler* handler)
+    static bool HandleReload(ChatHandler* handler, char const* /*args*/)
     {
         LoadConfig();
         RefreshCaches();
@@ -799,7 +799,7 @@ public:
         return true;
     }
 
-    static bool HandleStatus(ChatHandler* handler)
+    static bool HandleStatus(ChatHandler* handler, char const* /*args*/)
     {
         int target = -1;
         Player* targetPlayer = nullptr;
@@ -876,7 +876,7 @@ public:
         return true;
     }
 
-    static bool HandleResync(ChatHandler* handler)
+    static bool HandleResync(ChatHandler* handler, char const* /*args*/)
     {
         RefreshCaches();
         EvaluateDeathKnightGate();

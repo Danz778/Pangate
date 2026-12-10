@@ -70,8 +70,7 @@ enum eServiceAction : uint32
     SVC_RIDING          = 5,
     SVC_RAID_BUFFS      = 6,
     SVC_OPEN_GLYPHS     = 7,
-    SVC_FREE_MOUNT      = 8,
-    SVC_TRIAL_FLASHS    = 11, // 9, 10 reserved
+    SVC_TRIAL_FLASHS    = 11, // 8-10 reserved
     SVC_TRIAL_RAID      = 12,
     SVC_TRIAL_XP        = 13,
     SVC_HUNTER_PET      = 14, // summon the hunter pet vendor (sells permanent pets)
@@ -406,7 +405,6 @@ Lokacii pandariq [] = // key = i & Key
     {MENU_SERVICES, 0, ICON_SERVICE, "Max weapon skills",          100000, 0, 0, SVC_BASE + SVC_MAX_SKILL, 0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Master Riding",               50000, 0, 0, SVC_BASE + SVC_RIDING,     0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Open glyphs",          0, 0, 0, SVC_BASE + SVC_OPEN_GLYPHS,    0, 0, 0, 0},
-    {MENU_SERVICES, 0, ICON_SERVICE, "Free mount: Riding Apprentice", 0, 0, 0, SVC_BASE + SVC_FREE_MOUNT,   0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial Flasks & Well Fed (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_FLASHS, 0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial Raid Buffs (1h)", 0, 0, 0, SVC_BASE + SVC_TRIAL_RAID,   0, 0, 0, 0},
     {MENU_SERVICES, 0, ICON_SERVICE, "Trial XP Boost (1h)",   0, 0, 0, SVC_BASE + SVC_TRIAL_XP,     0, 0, 0, 0},
@@ -591,14 +589,6 @@ void Custom_DoService (Player* pPlayer, Creature* pCreature, uint32 i)
             pPlayer->GetSession()->SendNotification("All class glyphs learned.");
             break;
         }
-        case SVC_FREE_MOUNT:
-            // Riding Apprentice (33388) is the base mount-access spell tier, so a level 1
-            // player can own and use a mount without buying riding from a trainer.
-            if (!pPlayer->HasSpell(33388)) // Riding Apprentice
-                pPlayer->LearnSpell(33388, false);
-            pPlayer->SaveToDB();
-            pPlayer->GetSession()->SendNotification("Free mount granted.");
-            break;
         case SVC_TRIAL_FLASHS:
         {
             std::vector<uint32> spells = { 105689u, 105691u, 105696u, 105694u, 104273u };

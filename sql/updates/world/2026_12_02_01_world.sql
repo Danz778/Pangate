@@ -1,22 +1,24 @@
--- Kezan Goblin-only quests and Celestial challenge/trial quest givers.
--- (a) Fourth and Goal (24503, 28414) and The Keys to the Hot Rod (28606, 28607) had no Goblin-only race mask, so other races were offered them;
---     the neighbouring Kezan quests (e.g. 24488, 24502) are already Goblin-only (256). Before: 24503=33555378, 28414=768, 28606=0, 28607=33555378.
--- (b) Challenge At The Temple of the Red Crane (31378 Alliance, 31379 Horde) and Trial At The Temple of the White Tiger (31380 Alliance, 31381 Horde)
---     had no quest giver and no quest ender, so they could not be accepted. Sage Whiteheart 64032 (Alliance) and Sage Lotusbloom 64001 (Horde) start them;
---     Challenge ends at Thelonius 60506, Trial ends at Xuen 60968. All four NPCs are spawned in 5.4.8 and have the quest-giver npcflag (2).
--- Source: Wowhead quest 24503, 28414, 28606, 28607 (Race: Goblin) and quest 31378, 31379 (Start Sage Whiteheart / Sage Lotusbloom, End Thelonius);
---         Warcraft Wiki "Quest:Fourth and Goal" and "Quest:The Keys to the Hot Rod" (Race Goblin, patch 4.0.3a),
---         "Quest:Challenge At The Temple of the Red Crane" and "Quest:Trial At The Temple of the White Tiger" (start Sage Whiteheart, end Thelonius / Xuen, patch 5.0.4).
---         The Trial quests (31380, 31381) rest on the wiki page only.
--- Rollback:
---   UPDATE `quest_template` SET `AllowableRaces`=33555378 WHERE `ID` IN (24503,28607);
---   UPDATE `quest_template` SET `AllowableRaces`=768 WHERE `ID`=28414;
---   UPDATE `quest_template` SET `AllowableRaces`=0 WHERE `ID`=28606;
---   DELETE FROM `creature_queststarter` WHERE (`id`,`quest`) IN ((64032,31378),(64001,31379),(64032,31380),(64001,31381));
---   DELETE FROM `creature_questender` WHERE (`id`,`quest`) IN ((60506,31378),(60506,31379),(60968,31380),(60968,31381));
-UPDATE `quest_template` SET `AllowableRaces`=256 WHERE `ID` IN (24503,28414,28606,28607);
-
-DELETE FROM `creature_queststarter` WHERE `quest` IN (31378,31379,31380,31381);
-INSERT INTO `creature_queststarter` (`id`,`quest`) VALUES (64032,31378),(64001,31379),(64032,31380),(64001,31381);
-DELETE FROM `creature_questender` WHERE `quest` IN (31378,31379,31380,31381);
-INSERT INTO `creature_questender` (`id`,`quest`) VALUES (60506,31378),(60506,31379),(60968,31380),(60968,31381);
+-- Ghostlands, "The Forsaken" (9327 blood elf, 9329 other Horde races), Arcanist Vandril at Tranquillien.
+--
+-- 1) Once per player. Both quests were open to every Horde race and had no exclusive group, so Vandril offered both versions and
+--    High Executor Mavren showed two hand-ins. 9327 is the blood elf version (race 10), 9329 the version for the other Horde races.
+--    AllowableRaces 9327 = 512 (blood elf). AllowableRaces 9329 = 33554866 = orc 2 + undead 16 + tauren 32 + troll 128 + goblin 256
+--    + Horde pandaren 33554432, as in ChrRaces.dbc. ExclusiveGroup 9327 on both: taking or finishing one blocks the other.
+--    Before: AllowableRaces 33555378 and ExclusiveGroup 0 on both.
+--
+-- 2) Not behind the Warchief's Command breadcrumb. Both quests require "Warchief's Command: Ghostlands!" (28560) to be rewarded. 28560
+--    is the optional breadcrumb from the Warchief's Command Board in Silvermoon that sends the player to Vandril, so a player who walked to
+--    Tranquillien without using the board was never offered "The Forsaken" and the chain behind it (NextQuestID 9758) stayed closed.
+--    Before: PrevQuestID 28560 on both.
+--
+-- Source: Cataclysm 4.3.4 world data (quest_template_addon: PrevQuestID 0 on 9327 and 9329, ExclusiveGroup 9327 on both, AllowableRaces
+--    512 and 434; 4.3.4 has no pandaren, so the Horde pandaren bit is added); Wowhead (MoP Classic) quest 9327 "Race: Blood Elf", quest
+--    9329 without a race label; Wowhead quest 28560: starts at the Warchief's Command Board, ends at Arcanist Vandril, and can no longer be
+--    taken once "The Forsaken" is done, which makes it a breadcrumb and not a requirement.
+-- Rollback: UPDATE `quest_template` SET `AllowableRaces`=33555378 WHERE `ID` IN (9327,9329);
+--           UPDATE `quest_template_addon` SET `ExclusiveGroup`=0 WHERE `ID` IN (9327,9329);
+--           UPDATE `quest_template_addon` SET `PrevQuestID`=28560 WHERE `ID` IN (9327,9329);
+UPDATE `quest_template` SET `AllowableRaces`=512 WHERE `ID`=9327;
+UPDATE `quest_template` SET `AllowableRaces`=33554866 WHERE `ID`=9329;
+UPDATE `quest_template_addon` SET `ExclusiveGroup`=9327 WHERE `ID` IN (9327,9329);
+UPDATE `quest_template_addon` SET `PrevQuestID`=0 WHERE `ID` IN (9327,9329) AND `PrevQuestID`=28560;

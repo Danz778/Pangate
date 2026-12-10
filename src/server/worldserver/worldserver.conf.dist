@@ -2392,14 +2392,14 @@ Rate.Skill.Discovery = 1
 #                     1 - (Rate.Drop.Item.Referenced)
 #                     1 - (Rate.Drop.Money)
 
-Rate.Drop.Item.Poor             = 100
-Rate.Drop.Item.Normal           = 70
-Rate.Drop.Item.Uncommon         = 30
+Rate.Drop.Item.Poor             = 10
+Rate.Drop.Item.Normal           = 10
+Rate.Drop.Item.Uncommon         = 10
 Rate.Drop.Item.Rare             = 10
-Rate.Drop.Item.Epic             = 5
-Rate.Drop.Item.Legendary        = 1
-Rate.Drop.Item.Artifact         = 1
-Rate.Drop.Item.Referenced       = 1
+Rate.Drop.Item.Epic             = 10
+Rate.Drop.Item.Legendary        = 10
+Rate.Drop.Item.Artifact         = 10
+Rate.Drop.Item.Referenced       = 10
 Rate.Drop.Money                 = 20
 
 #

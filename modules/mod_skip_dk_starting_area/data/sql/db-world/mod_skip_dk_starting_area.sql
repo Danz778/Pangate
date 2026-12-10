@@ -1,7 +1,7 @@
 -- mod_skip_dk_starting_area - optional world database script.
 --
 -- Only needed when Skip.Deathknight.Optional.Enable = 1 in
--- skip_dk_module.conf. It attaches the gossip script to the Lich King of the
+-- worldserver.conf. It attaches the gossip script to the Lich King of the
 -- Death Knight starting area (entry 25462) so the player can also skip by
 -- talking to him.
 --

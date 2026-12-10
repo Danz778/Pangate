@@ -14,11 +14,12 @@ Pandaria.
 
 1. Re-run CMake configure (the module list and `modules/ModulesLoader.cpp`
    are generated at configure time), then rebuild the server.
-2. Copy `conf/skip_pandaren_module.conf.dist` beside `worldserver`
-   (or into the worldserver config folder) as `skip_pandaren_module.conf`.
-3. Adjust the options (defaults: enabled, level 20, auto-show choice).
+2. No extra config file: the options below live in `worldserver.conf`
+   (section `SKIP STARTING AREA`, shipped in `worldserver.conf.dist`).
+   Without the keys the built-in defaults are used (enabled, level 20,
+   auto-show choice).
 
-## Options
+## Options (worldserver.conf)
 
 | Key | Default | Meaning |
 | --- | --- | --- |

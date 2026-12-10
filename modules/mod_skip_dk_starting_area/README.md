@@ -15,12 +15,13 @@ Blessing", 13188 / 13189) uses.
 
 1. Re-run CMake *configure* (the module list and `modules/ModulesLoader.cpp`
    are generated at configure time), then rebuild the server.
-2. Copy `conf/skip_dk_module.conf.dist` beside `worldserver` (or into the
-   worldserver config folder) as `skip_dk_module.conf`.
+2. No extra config file: the options below live in `worldserver.conf`
+   (section `SKIP STARTING AREA`, shipped in `worldserver.conf.dist`).
+   Without the keys the built-in defaults are used.
 3. Optional: apply `data/sql/db-world/mod_skip_dk_starting_area.sql` to the
    world database if you want the Lich King gossip option as well.
 
-## Options
+## Options (worldserver.conf)
 
 | Key | Default | Meaning |
 | --- | --- | --- |

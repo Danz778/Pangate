@@ -11,7 +11,7 @@
 // where the last breadcrumb quest of the chain ("Where Kings Walk" /
 // "Saurfang's Blessing", 13188 / 13189) would send it.
 //
-// Configuration: skip_dk_module.conf (copy the .dist beside worldserver).
+// Configuration: read from worldserver.conf (Skip.Deathknight.* section).
 //
 // Note: this core refuses to teleport a Death Knight below level 80 off map
 // 609 unless it knows Death Gate (50977), so the skip teaches Death Gate
@@ -50,8 +50,6 @@ namespace
     // The breadcrumb quests that send a finished Death Knight to the capital.
     constexpr uint32 QUEST_ALLIANCE_CAPITAL = 13188; // Where Kings Walk
     constexpr uint32 QUEST_HORDE_CAPITAL = 13189;    // Saurfang's Blessing
-
-    char const* const SKIP_DK_CONFIG_FILE = "skip_dk_module.conf";
 
     struct SkipDkConfig
     {
@@ -253,16 +251,8 @@ class SkipDkWorldScript : public WorldScript
 public:
     SkipDkWorldScript() : WorldScript("SkipDkWorldScript") { }
 
-    void OnConfigLoad(bool reloaded) override
+    void OnConfigLoad(bool /*reloaded*/) override
     {
-        if (!reloaded)
-        {
-            std::string error;
-            if (!sConfigMgr->LoadAdditionalFile(SKIP_DK_CONFIG_FILE, true, error))
-                TC_LOG_ERROR("module", "Skip DK: unable to load %s (%s); using built-in defaults.",
-                    SKIP_DK_CONFIG_FILE, error.c_str());
-        }
-
         g_config.enabled = sConfigMgr->GetBoolDefault("Skip.Deathknight.Starter.Enable", true);
         g_config.gmEnabled = sConfigMgr->GetBoolDefault("GM.Skip.Deathknight.Starter.Enable", false);
         g_config.announce = sConfigMgr->GetBoolDefault("Skip.Deathknight.Starter.Announce.Enable", true);

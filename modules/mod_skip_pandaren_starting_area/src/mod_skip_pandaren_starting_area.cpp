@@ -11,8 +11,7 @@
 // learns the faction language, binds the hearthstone and teleports the
 // character to Stormwind or Orgrimmar.
 //
-// Configuration: skip_pandaren_module.conf (copy the .dist beside
-// worldserver, like any other module config).
+// Configuration: read from worldserver.conf (Skip.Pandaren.* section).
 
 #include "Chat.h"
 #include "Config.h"
@@ -32,8 +31,6 @@ namespace
     // "A New Fate" - last quest of the Wandering Isle storyline. Completing
     // (or, in this core, progressing) it opens the Pandaren faction choice.
     constexpr uint32 QUEST_A_NEW_FATE = 31450;
-
-    char const* const SKIP_PANDAREN_CONFIG_FILE = "skip_pandaren_module.conf";
 
     struct SkipPandarenConfig
     {
@@ -135,18 +132,8 @@ class SkipPandarenWorldScript : public WorldScript
 public:
     SkipPandarenWorldScript() : WorldScript("SkipPandarenWorldScript") { }
 
-    void OnConfigLoad(bool reloaded) override
+    void OnConfigLoad(bool /*reloaded*/) override
     {
-        // The module file is loaded once; ConfigMgr reloads it on demand
-        // because it is registered with keepOnReload = true.
-        if (!reloaded)
-        {
-            std::string error;
-            if (!sConfigMgr->LoadAdditionalFile(SKIP_PANDAREN_CONFIG_FILE, true, error))
-                TC_LOG_ERROR("module", "Skip Pandaren: unable to load %s (%s); using built-in defaults.",
-                    SKIP_PANDAREN_CONFIG_FILE, error.c_str());
-        }
-
         g_config.enabled = sConfigMgr->GetBoolDefault("Skip.Pandaren.Start.Enable", true);
         g_config.announce = sConfigMgr->GetBoolDefault("Skip.Pandaren.Start.Announce.Enable", true);
         g_config.autoShowChoice = sConfigMgr->GetBoolDefault("Skip.Pandaren.Start.AutoShowChoice", true);

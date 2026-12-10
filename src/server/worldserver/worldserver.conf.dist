@@ -1638,6 +1638,121 @@ VoteKick.MuteMinutes = 10
 ###################################################################################################
 
 ###################################################################################################
+# SKIP STARTING AREA (DEATH KNIGHT / PANDAREN)
+#
+# Settings of mod_skip_dk_starting_area and mod_skip_pandaren_starting_area.
+# Both modules read them from this file, so the server keeps one
+# worldserver.conf instead of a separate config per module.
+
+#    Skip.Deathknight.Starter.Enable
+#        Description: Skip the Scarlet Enclave (Acherus) automatically for
+#                     normal players on first login.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Deathknight.Starter.Enable = 1
+
+#    GM.Skip.Deathknight.Starter.Enable
+#        Description: Skip the starting area automatically for GM accounts.
+#                     Skip.Deathknight.Starter.Enable must be 0 for GMs to
+#                     use this option.
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+#
+GM.Skip.Deathknight.Starter.Enable = 0
+
+#    Skip.Deathknight.Starter.Announce.Enable
+#        Description: Announce the skip to Death Knights on login.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Deathknight.Starter.Announce.Enable = 1
+
+#    Skip.Deathknight.Start.Level
+#        Description: Level the Death Knight is raised to after the skip.
+#        Default:     58
+#
+Skip.Deathknight.Start.Level = 58
+
+#    Skip.Deathknight.Start.Trained
+#        Description: Teach the spells that the starting quests normally award.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Deathknight.Start.Trained = 1
+
+#    Skip.Deathknight.Start.ResetMoney
+#        Description: Replace the quest gold with a fixed amount, so the skip
+#                     cannot be used to farm gold.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Deathknight.Start.ResetMoney = 1
+
+#    Skip.Deathknight.Start.Money
+#        Description: Money (in copper) given when ResetMoney is enabled.
+#                     2000 copper = 20 silver.
+#        Default:     2000
+#
+Skip.Deathknight.Start.Money = 2000
+
+#    Skip.Deathknight.Start.WeaponEnchantment
+#        Description: Enchantment applied to the Ebon Blade weapons.
+#                     EffectMiscValueA of SPELL_EFFECT_ENCHANT_ITEM.
+#        Default:     3369 - (Rune of Cinderglacier)
+#                     3370 - (Rune of Razorice)
+#                     0    - (Disabled)
+#
+Skip.Deathknight.Start.WeaponEnchantment = 3369
+
+#    Skip.Deathknight.Optional.Enable
+#        Description: Also offer the skip through the Lich King's gossip menu.
+#                     Requires the optional world database script
+#                     modules/mod_skip_dk_starting_area/data/sql/db-world/
+#                     mod_skip_dk_starting_area.sql, which attaches the gossip
+#                     script to creature 25462.
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+#
+Skip.Deathknight.Optional.Enable = 0
+
+#    Skip.Pandaren.Start.Enable
+#        Description: Enable the Wandering Isle skip: once a neutral Pandaren
+#                     reaches Skip.Pandaren.Start.Level, the faction choice
+#                     quest "A New Fate" (31450) is granted directly.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Pandaren.Start.Enable = 1
+
+#    Skip.Pandaren.Start.Level
+#        Description: Level at which a neutral Pandaren may choose a faction.
+#                     The Wandering Isle epilogue is a 1-20 quest range; use
+#                     25 if your database gates quest 31450 at level 25.
+#        Default:     20
+#
+Skip.Pandaren.Start.Level = 20
+
+#    Skip.Pandaren.Start.AutoShowChoice
+#        Description: Open the faction choice window automatically once the
+#                     level is reached (a player who closes it can log in
+#                     again to get it back).
+#                     0 - only grant quest 31450; the player uses the
+#                         Spirit of Master Shang Xi gossip instead.
+#        Default:     1 - (Enabled)
+#
+Skip.Pandaren.Start.AutoShowChoice = 1
+
+#    Skip.Pandaren.Start.Announce.Enable
+#        Description: Announce the Pandaren skip to neutral Pandaren on login.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+Skip.Pandaren.Start.Announce.Enable = 1
+
+###################################################################################################
+
+###################################################################################################
 # ANNOUNCE / NAME FILTER / PROTECTED ZONE
 #
 #    Announce.Enable

@@ -251,6 +251,8 @@ enum WorldBoolConfigs
     CONFIG_ARENA_WIN_STREAK_MOD_ENABLED,
     CONFIG_ICORE_ROYALE_EVENT_ENABLED,
     CONFIG_BOOST_PROMOTION,
+    CONFIG_PREMIUM_RATES_ENABLED,
+    CONFIG_PREMIUM_RATES_WEEKEND_ONLY,
     CONFIG_WORD_FILTER_ENABLE,
     CONFIG_BONUS_TIME_REWARD, 
     CONFIG_DISABLE_RESTART,   
@@ -1051,6 +1053,8 @@ class TC_GAME_API World
         float getRate(Rates rate) const { return rate_values[rate]; }
         float getRate(Rates rate, Player* player) const;
         float getRate(Rates rate, WorldSession* session) const;
+        /// Whether Rate.*.Premium multipliers are in effect right now
+        bool IsPremiumRatesActive() const;
 
         /// Bonus rates on schedule
         std::map<uint32, BonusRatesEntry> const& GetBonusRates() const { return m_bonusRates; }

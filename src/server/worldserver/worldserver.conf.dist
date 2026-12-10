@@ -5681,6 +5681,23 @@ VengeanceMultipier = 1
 
 BoostPromotion.Enabled = 1
 
+#    Rate.Premium.Enabled
+#    Rate.Premium.WeekendOnly
+#        Description: Global premium rate bonus. When enabled, the
+#                     Rate.XP.Kill.Premium / Rate.XP.Quest.Premium /
+#                     Rate.XP.Explore.Premium / Rate.Reputation.Premium /
+#                     Rate.Honor.Premium multipliers below are applied on top
+#                     of the base rates in the RATES section. WeekendOnly = 1
+#                     restricts the bonus to Saturday and Sunday (server local
+#                     time); 0 keeps it active every day while Enabled = 1.
+#        Default:     0 - (Rate.Premium.Enabled)
+#                     1 - (Rate.Premium.WeekendOnly)
+
+Rate.Premium.Enabled = 0
+Rate.Premium.WeekendOnly = 1
+
+#    Premium multipliers: 1 = no bonus, 2 = double, and so on.
+
 Rate.XP.Kill.Premium = 1
 Rate.XP.Quest.Premium = 1
 Rate.XP.Explore.Premium = 1

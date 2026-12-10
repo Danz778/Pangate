@@ -1614,6 +1614,9 @@ void World::LoadConfigSettings(bool reload)
     m_float_configs[CONFIG_VENGEANCE_MULTIPLIER] = sConfigMgr->GetFloatDefault("VengeanceMultipier", 1.0f);
 
     m_bool_configs[CONFIG_BOOST_PROMOTION] = sConfigMgr->GetBoolDefault("BoostPromotion.Enabled", false);
+
+    m_bool_configs[CONFIG_PREMIUM_RATES_ENABLED] = sConfigMgr->GetBoolDefault("Rate.Premium.Enabled", false);
+    m_bool_configs[CONFIG_PREMIUM_RATES_WEEKEND_ONLY] = sConfigMgr->GetBoolDefault("Rate.Premium.WeekendOnly", true);
 #ifdef ELUNA
 	//eluna
 	m_bool_configs[CONFIG_BOOL_ELUNA_ENABLED] = sConfigMgr->GetBoolDefault("Eluna.Enabled", true);
@@ -4588,9 +4591,35 @@ bool BonusRatesEntry::IsAffectingRate(char const* rateConfigName) const
     return m_rates.find(std::string(rateConfigName)) != m_rates.end();
 }
 
+bool World::IsPremiumRatesActive() const
+{
+    if (!getBoolConfig(CONFIG_PREMIUM_RATES_ENABLED))
+        return false;
+
+    if (!getBoolConfig(CONFIG_PREMIUM_RATES_WEEKEND_ONLY))
+        return true;
+
+    time_t now = time(nullptr);
+    tm localTm;
+    localtime_r(&now, &localTm);
+    return localTm.tm_wday == 0 || localTm.tm_wday == 6;
+}
+
 float World::getRate(Rates rate, Player* player) const
 {
-    return getRate(rate);
+    float value = getRate(rate);
+    if (!player || !IsPremiumRatesActive())
+        return value;
+
+    switch (rate)
+    {
+        case RATE_XP_KILL:         return value * getRate(RATE_XP_KILL_PREMIUM);
+        case RATE_XP_QUEST:        return value * getRate(RATE_XP_QUEST_PREMIUM);
+        case RATE_XP_EXPLORE:      return value * getRate(RATE_XP_EXPLORE_PREMIUM);
+        case RATE_REPUTATION_GAIN: return value * getRate(RATE_REPUTATION_GAIN_PREMIUM);
+        case RATE_HONOR:           return value * getRate(RATE_HONOR_PREMIUM);
+        default:                   return value;
+    }
 }
 
 float World::getRate(Rates rate, WorldSession* session) const

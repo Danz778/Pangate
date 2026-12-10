@@ -2304,13 +2304,13 @@ Visibility.GroupMode = 1
 #                     For instances default ~170.
 #                     Max limited by grid size: 533.33333
 #                     Min limit is max aggro radius (45) * Rate.Creature.Aggro
-#        Default:     90  - (Visibility.Distance.Continents)
-#                     170 - (Visibility.Distance.Instances)
-#                     533 - (Visibility.Distance.BGArenas)
+#        Default:     70  - (Visibility.Distance.Continents)
+#                     130 - (Visibility.Distance.Instances)
+#                     400 - (Visibility.Distance.BGArenas)
 
-Visibility.Distance.Continents = 90
-Visibility.Distance.Instances = 170
-Visibility.Distance.BGArenas = 533
+Visibility.Distance.Continents = 70
+Visibility.Distance.Instances = 130
+Visibility.Distance.BGArenas = 400
 
 #
 #    Visibility.Notify.Period.OnContinents
@@ -2318,13 +2318,13 @@ Visibility.Distance.BGArenas = 533
 #    Visibility.Notify.Period.InBGArenas
 #        Description: Time (in milliseconds) for visibility update period. Lower values may have
 #                     performance impact.
-#        Default:     1000 - (Visibility.Notify.Period.OnContinents)
-#                     1000 - (Visibility.Notify.Period.InInstances)
-#                     1000 - (Visibility.Notify.Period.InBGArenas)
+#        Default:     1500 - (Visibility.Notify.Period.OnContinents)
+#                     1500 - (Visibility.Notify.Period.InInstances)
+#                     1500 - (Visibility.Notify.Period.InBGArenas)
 
-Visibility.Notify.Period.OnContinents = 1000
-Visibility.Notify.Period.InInstances  = 1000
-Visibility.Notify.Period.InBGArenas   = 1000
+Visibility.Notify.Period.OnContinents = 1500
+Visibility.Notify.Period.InInstances  = 1500
+Visibility.Notify.Period.InBGArenas   = 1500
 
 #
 ###################################################################################################
@@ -3318,9 +3318,9 @@ RecordUpdateTimeDiffInterval = 60000
 #
 #     MinRecordUpdateTimeDiff
 #        Description: Only record update time diff which is greater than this value.
-#        Default:     100
+#        Default:     250
 
-MinRecordUpdateTimeDiff = 100
+MinRecordUpdateTimeDiff = 250
 
 #
 #     PlayerStart.String

@@ -104,8 +104,8 @@ AiPlayerbot.RandomBotAccountCount = 20
 AiPlayerbot.RandomBotAccountSlackPct = 20
 
 # Randombot count
-AiPlayerbot.MinRandomBots = 80
-AiPlayerbot.MaxRandomBots = 100
+AiPlayerbot.MinRandomBots = 35
+AiPlayerbot.MaxRandomBots = 57
 
 # Delete all random bot accounts (reset randombots)
 AiPlayerbot.DeleteRandomBotAccounts = 0
@@ -421,10 +421,10 @@ AiPlayerbot.LootRollLevel = 1
 #
 
 # Max AI iterations per tick
-AiPlayerbot.IterationsPerTick = 6
+AiPlayerbot.IterationsPerTick = 4
 
 # Delay between two short-time spells cast
-AiPlayerbot.GlobalCooldown = 500
+AiPlayerbot.GlobalCooldown = 1000
 
 # Max wait time when moving
 AiPlayerbot.MaxWaitForMove = 5000
@@ -437,8 +437,8 @@ AiPlayerbot.MaxWaitForMove = 5000
 AiPlayerbot.DisableMoveSplinePath = 0
 
 # Max search time for movement (higher for better movement on slopes)
-# default: 3
-AiPlayerbot.MaxMovementSearchTime = 3
+# default: 2
+AiPlayerbot.MaxMovementSearchTime = 2
 
 # Action expiration time
 AiPlayerbot.ExpireActionTime = 5000
@@ -447,7 +447,7 @@ AiPlayerbot.ExpireActionTime = 5000
 AiPlayerbot.DispelAuraDuration = 700
 
 # Delay between two bot actions
-AiPlayerbot.ReactDelay = 100
+AiPlayerbot.ReactDelay = 200
 
 # Dynamically adjust react delay for bots in different status to reduce server lags
 AiPlayerbot.DynamicReactDelay = 1
@@ -725,8 +725,8 @@ AiPlayerbot.PreQuests = 0
 
 # Enable LFG for random bots (#142, AC conf.dist:751-753): random bots queue for the dungeons real players are
 # queued for (CheckLfgQueue snapshot, every 30 s) and fill their role (tank/healer/dps by spec).
-# Default: 1 (enabled)
-AiPlayerbot.RandomBotJoinLfg = 1
+# Default: 0 (disabled)
+AiPlayerbot.RandomBotJoinLfg = 0
 
 # #702 (beyond AC): any-level dungeon finder. When a real player queues a dungeon outside its own level range
 # (worldserver.conf LFG.AnyLevel.Enable = 1), random bots within LevelWindow levels of that player queue for it
@@ -2152,8 +2152,8 @@ AiPlayerbot.AutoTeleportForLevel = 1
 # characters.rated_pvp_info (slot 0/1/2). Bots fill a rated bracket a real player is waiting in, and with
 # RandomBotAutoJoinBG they also keep the configured number of rated matches going (arena keys below).
 #
-# Default: 1 (enabled)
-AiPlayerbot.RandomBotJoinBG = 1
+# Default: 0 (disabled)
+AiPlayerbot.RandomBotJoinBG = 0
 
 # How often (seconds) the battleground queue census runs.
 #
@@ -3051,11 +3051,11 @@ AiPlayerbot.CommandSeparator = "\\\\"
 AiPlayerbot.EnableAutoTradeOnItemMention = 1
 
 # Enable playerbot talk (say / yell / general chatting / lfg)
-AiPlayerbot.RandomBotTalk = 1
+AiPlayerbot.RandomBotTalk = 0
 # Enable playerbot emote
 AiPlayerbot.RandomBotEmote = 0
 # Enable dungeon suggestions for random bots
-AiPlayerbot.RandomBotSuggestDungeons = 1
+AiPlayerbot.RandomBotSuggestDungeons = 0
 # Bots greet to the players
 AiPlayerbot.EnableGreet = 0
 # Chance to reply to toxic links with toxic links (0-100)
@@ -3186,7 +3186,7 @@ AiPlayerbot.SuggestDungeonsInLowerCaseRandomly = 0
 
 # Chance bot chooses RPG (Teleport to random camp for their level) instead of grinding
 # In the "new rpg" strategy: chance a status change prefers an rpg camp destination over grinding
-AiPlayerbot.RandomBotRpgChance = 0.20
+AiPlayerbot.RandomBotRpgChance = 0.05
 
 # Set randombots movement speed to walking anywhere
 AiPlayerbot.RandombotsWalkingRPG = 0

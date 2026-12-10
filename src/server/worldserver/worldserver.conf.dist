@@ -521,8 +521,10 @@ Map.UpdatableObjectList = 0
 #        Description: Clean out deprecated achievements, skills, spells and talents from the db.
 #        Default:     0 - (Disabled)
 #                     1 - (Enable)
+#        Note:        Enabled here so deprecated rows are dropped at startup, which keeps the
+#                     characters DB (and its per-character caches) from growing without bound.
 
-CleanCharacterDB = 0
+CleanCharacterDB = 1
 
 #
 #    PersistentCharacterCleanFlags
@@ -1085,8 +1087,10 @@ Instance.ResetTimeDay = 3
 #        Default:     1800000 - (Enabled, 30 minutes)
 #                     0       - (Disabled, Instance maps are kept in memory until the instance
 #                               resets)
+#        Note:        Lowered here to 300000 (5 minutes) to release instance maps sooner and
+#                     keep worldserver RSS down on a small realm with many playerbots.
 
-Instance.UnloadDelay = 600000
+Instance.UnloadDelay = 300000
 
 #
 #    InstancesResetAnnounce
@@ -5730,3 +5734,100 @@ Load.Locales = 1
 
 #
 ###################################################################################################
+
+###################################################################################################
+#                                                     #
+#  RANDOM BOT LEVEL SYNC (mod_rndbot_sync)            #
+#                                                     #
+###################################################################################################
+#
+# Keeps a share of mod-playerbots random bots near the highest online real
+# player's level: the player's level +/- TargetBand is the ceiling for the whole
+# bot population, and TargetPercent of the bots are pulled up into that band.
+#
+# The module stands down while the playerbots level bracket manager is active
+# (AiPlayerbot.DisableRandomLevels = 0). Enable it either by setting that to 1
+# or by setting RndBotSync.OverridePlayerbotsBrackets = 1 below (runtime only).
+#
+# In-game: .rndbotsync status | reload | resync
+
+#    RndBotSync.Enabled
+#        Enable the module. Default: 1
+RndBotSync.Enabled = 1
+
+#    RndBotSync.CheckFrequency
+#        Seconds between adjustment passes. 0 = only on player login / level-up.
+#        Default: 300
+RndBotSync.CheckFrequency = 300
+
+#    RndBotSync.TargetPercent
+#        Percentage of eligible random bots kept inside the level band.
+#        Default: 30
+RndBotSync.TargetPercent = 30
+
+#    RndBotSync.TargetBand
+#        Half-width of the band around the highest player's level.
+#        Default: 3
+RndBotSync.TargetBand = 3
+
+#    RndBotSync.ProcessLimit
+#        Maximum bots re-rolled per pass (each re-roll re-randomizes gear/spec,
+#        so keep this low on busy realms). 0 = unlimited.
+#        Default: 5
+RndBotSync.ProcessLimit = 5
+
+#    RndBotSync.AllowDownleveling
+#        Lower bots that are above the ceiling. 0 = only raise bots.
+#        Default: 1
+RndBotSync.AllowDownleveling = 1
+
+#    RndBotSync.IgnoreGuildBotsWithRealPlayers
+#        Never touch bots in a guild that has a real-player member.
+#        Default: 1
+RndBotSync.IgnoreGuildBotsWithRealPlayers = 1
+
+#    RndBotSync.IgnoreFriendListed
+#        Never touch bots on a real player's friend list. Default: 1
+RndBotSync.IgnoreFriendListed = 1
+
+#    RndBotSync.IgnoreGroupedBots
+#        Never touch bots that are in a party or raid. Default: 1
+RndBotSync.IgnoreGroupedBots = 1
+
+#    RndBotSync.ExcludeNames
+#        Comma-separated, case-insensitive bot names to never adjust.
+#        Default: (empty)
+RndBotSync.ExcludeNames =
+
+#    RndBotSync.GuildCacheRefreshFrequency
+#        Seconds between real-player guild / friend list cache refreshes.
+#        Default: 600
+RndBotSync.GuildCacheRefreshFrequency = 600
+
+#    RndBotSync.DeathKnightProgression.Enabled
+#        Block Death Knight bots until a real-player account reaches
+#        RequiredState (needs mod-individual-progression).
+#        Default: 0
+RndBotSync.DeathKnightProgression.Enabled = 0
+
+#    RndBotSync.DeathKnightProgression.RequiredState
+#        ProgressionState (1..18) that unlocks DK bots. 13 = WotLK tier.
+#        Default: 13
+RndBotSync.DeathKnightProgression.RequiredState = 13
+
+#    RndBotSync.IlvlSync.Enabled
+#        Cap freshly randomized bot gear at the target player's item level.
+#        Applied only to bots this module re-rolls (this core has no runtime
+#        gear-score override for playerbots). Default: 0
+RndBotSync.IlvlSync.Enabled = 0
+
+#    RndBotSync.OverridePlayerbotsBrackets
+#        Force AiPlayerbot.DisableRandomLevels on at runtime so this module owns
+#        bot levels. Takes effect for the current session only; the playerbots
+#        config file is not modified. Default: 0
+RndBotSync.OverridePlayerbotsBrackets = 0
+
+#    RndBotSync.FullDebugMode / RndBotSync.LiteDebugMode
+#        Verbose / summary logging. Default: 0
+RndBotSync.FullDebugMode = 0
+RndBotSync.LiteDebugMode = 0

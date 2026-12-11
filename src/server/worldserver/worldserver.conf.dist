@@ -959,7 +959,7 @@ StartHeroicPlayerLevel = 55
 #        Default:     0
 #                     100 - (1 Silver)
 
-StartPlayerMoney = 100000
+StartPlayerMoney = 1000000
 
 #
 #    RecruitAFriend.MaxLevel
@@ -1642,6 +1642,48 @@ VoteKick.MuteMinutes = 10
 ###################################################################################################
 
 ###################################################################################################
+# SELF SERVICE (PLAYER RESCUE)
+#
+# Lets players rescue themselves when no staff is online: .stuck moves the
+# player to the closest graveyard (works while dead too, unlike .unstuck which
+# casts spell 7355 and is refused for a dead caster), and .rez resurrects
+# the caller only. Cooldowns are per account and survive relogging.
+
+#    SelfService.Enable
+#        Description: Enable the .stuck / .rez player commands.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+#
+SelfService.Enable = 1
+
+#    SelfService.Stuck.CooldownSeconds
+#        Description: Seconds a player must wait between two .stuck uses.
+#        Default:     300
+#
+SelfService.Stuck.CooldownSeconds = 300
+
+#    SelfService.Revive.CooldownSeconds
+#        Description: Seconds a player must wait between two .rez uses.
+#        Default:     1800
+#
+SelfService.Revive.CooldownSeconds = 1800
+
+#    SelfService.Revive.HealthPercent
+#        Description: Health/mana percentage a player is resurrected with after .rez.
+#        Default:     50
+#
+SelfService.Revive.HealthPercent = 50
+
+#    SelfService.Revive.Sickness
+#        Description: Apply resurrection sickness after .rez.
+#        Default:     1 - (Yes)
+#                     0 - (No)
+#
+SelfService.Revive.Sickness = 1
+
+###################################################################################################
+
+###################################################################################################
 # SKIP STARTING AREA (DEATH KNIGHT / PANDAREN)
 #
 # Settings of mod_skip_dk_starting_area and mod_skip_pandaren_starting_area.
@@ -1695,10 +1737,10 @@ Skip.Deathknight.Start.ResetMoney = 1
 
 #    Skip.Deathknight.Start.Money
 #        Description: Money (in copper) given when ResetMoney is enabled.
-#                     2000 copper = 20 silver.
-#        Default:     2000
+#                     1000000 copper = 100 gold, same as StartPlayerMoney.
+#        Default:     1000000
 #
-Skip.Deathknight.Start.Money = 2000
+Skip.Deathknight.Start.Money = 1000000
 
 #    Skip.Deathknight.Start.WeaponEnchantment
 #        Description: Enchantment applied to the Ebon Blade weapons.
@@ -1761,9 +1803,9 @@ Skip.Pandaren.Start.Announce.Enable = 1
 #
 #    Announce.Enable
 #        Description: Enable custom announcements / welcome.
-#        Default:     1 - (Enabled)
+#        Default:     0 - (Disabled; the core AutoBroadcast handles announcements)
 #
-Announce.Enable = 1
+Announce.Enable = 0
 
 #    Announce.IntervalMinutes
 #        Description: Interval (minutes) between rotating announcements.
@@ -2419,7 +2461,7 @@ Rate.Drop.Item.ReferencedAmount = 1
 #                     1 - (Rate.XP.Explore)
 
 Rate.XP.Kill    = 100
-Rate.XP.Quest   = 50
+Rate.XP.Quest   = 100
 Rate.XP.Explore = 20
 
 #
@@ -5693,16 +5735,16 @@ BoostPromotion.Enabled = 1
 #        Default:     0 - (Rate.Premium.Enabled)
 #                     1 - (Rate.Premium.WeekendOnly)
 
-Rate.Premium.Enabled = 0
+Rate.Premium.Enabled = 1
 Rate.Premium.WeekendOnly = 1
 
 #    Premium multipliers: 1 = no bonus, 2 = double, and so on.
 
-Rate.XP.Kill.Premium = 1
-Rate.XP.Quest.Premium = 1
-Rate.XP.Explore.Premium = 1
-Rate.Reputation.Premium = 1
-Rate.Honor.Premium = 1
+Rate.XP.Kill.Premium = 2
+Rate.XP.Quest.Premium = 2
+Rate.XP.Explore.Premium = 2
+Rate.Reputation.Premium = 2
+Rate.Honor.Premium = 2
 Rate.XP.Gather = 1
 
 Rate.Modw.InGame = 1

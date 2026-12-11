@@ -565,7 +565,7 @@ void PlayerMenu::SendQuestGiverQuestDetails(Quest const* quest, ObjectGuid npcGU
 
     data << uint32(rewInfo[3].first);
     data << uint32(quest->GetRewardSkillId());
-    data << uint32(quest->XPValue(_session->GetPlayer()) * sWorld->getRate(RATE_XP_QUEST));
+    data << uint32(quest->XPValue(_session->GetPlayer()) * sWorld->getRate(RATE_XP_QUEST, _session->GetPlayer()));
     data << uint32(quest->GetRewardReputationMask());
     data << uint32(rewItemDisplayId[2]);
     data << uint32(rewInfo[1].first);
@@ -957,7 +957,7 @@ void PlayerMenu::SendQuestGiverOfferReward(Quest const* quest, ObjectGuid npcGui
 
     data << uint32(quest->GetFlags());
     data << uint32(quest->GetFlagsEx());
-    data << uint32(quest->XPValue(_session->GetPlayer()) * sWorld->getRate(RATE_XP_QUEST));
+    data << uint32(quest->XPValue(_session->GetPlayer()) * sWorld->getRate(RATE_XP_QUEST, _session->GetPlayer()));
     data << uint32(quest->GetRewTitle());
     data << uint32(quest->RewardChoiceItemId[2]);
     data << uint32(quest->GetRewItemsCount());

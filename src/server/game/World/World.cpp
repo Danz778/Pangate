@@ -4624,7 +4624,7 @@ float World::getRate(Rates rate, Player* player) const
 
 float World::getRate(Rates rate, WorldSession* session) const
 {
-    return getRate(rate);
+    return getRate(rate, session ? session->GetPlayer() : nullptr);
 }
 
 void World::InitServerAutoRestartTime()

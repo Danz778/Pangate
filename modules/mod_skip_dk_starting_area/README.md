@@ -31,7 +31,7 @@ Blessing", 13188 / 13189) uses.
 | `Skip.Deathknight.Start.Level` | `58` | Level granted by the skip. |
 | `Skip.Deathknight.Start.Trained` | `1` | Teach the spells normally awarded by the starting quests. |
 | `Skip.Deathknight.Start.ResetMoney` | `1` | Replace quest gold with a fixed amount. |
-| `Skip.Deathknight.Start.Money` | `2000` | Copper given when `ResetMoney` is enabled. |
+| `Skip.Deathknight.Start.Money` | `1000000` | Copper given when `ResetMoney` is enabled (100 gold, same as `StartPlayerMoney`). |
 | `Skip.Deathknight.Start.WeaponEnchantment` | `3369` | Runeforge enchant on the Ebon Blade weapons (`0` disables). |
 | `Skip.Deathknight.Optional.Enable` | `0` | Offer the skip through the Lich King gossip (requires the SQL). |
 

@@ -104,13 +104,13 @@ bool PlayerbotAIConfig::Initialize()
     }
 
     perfMonEnabled = sConfigMgr->GetBoolDefault("AiPlayerbot.PerfMonEnabled", false);
-    globalCoolDown = sConfigMgr->GetIntDefault("AiPlayerbot.GlobalCooldown", 1500);
+    globalCoolDown = sConfigMgr->GetIntDefault("AiPlayerbot.GlobalCooldown", 1000);
     maxWaitForMove = sConfigMgr->GetIntDefault("AiPlayerbot.MaxWaitForMove", 5000);
     disableMoveSplinePath = sConfigMgr->GetIntDefault("AiPlayerbot.DisableMoveSplinePath", 0);
-    maxMovementSearchTime = sConfigMgr->GetIntDefault("AiPlayerbot.MaxMovementSearchTime", 3);
+    maxMovementSearchTime = sConfigMgr->GetIntDefault("AiPlayerbot.MaxMovementSearchTime", 2);
     expireActionTime = sConfigMgr->GetIntDefault("AiPlayerbot.ExpireActionTime", 5000);
     dispelAuraDuration = sConfigMgr->GetIntDefault("AiPlayerbot.DispelAuraDuration", 7000);
-    reactDelay = sConfigMgr->GetIntDefault("AiPlayerbot.ReactDelay", 100);
+    reactDelay = sConfigMgr->GetIntDefault("AiPlayerbot.ReactDelay", 200);
     dynamicReactDelay = sConfigMgr->GetBoolDefault("AiPlayerbot.DynamicReactDelay", true);
     passiveDelay = sConfigMgr->GetIntDefault("AiPlayerbot.PassiveDelay", 10000);
     repeatDelay = sConfigMgr->GetIntDefault("AiPlayerbot.RepeatDelay", 2000);
@@ -158,7 +158,7 @@ bool PlayerbotAIConfig::Initialize()
         aoeAvoidSpellWhitelist);
     tellWhenAvoidAoe = sConfigMgr->GetBoolDefault("AiPlayerbot.TellWhenAvoidAoe", false);
 
-    iterationsPerTick = sConfigMgr->GetIntDefault("AiPlayerbot.IterationsPerTick", 100);
+    iterationsPerTick = sConfigMgr->GetIntDefault("AiPlayerbot.IterationsPerTick", 4);
 
     LoadList<std::vector<uint32>>(
         sConfigMgr->GetStringDefault("AiPlayerbot.PvpProhibitedZoneIds",
@@ -184,8 +184,8 @@ bool PlayerbotAIConfig::Initialize()
     randomBotAccountSlackPct = sConfigMgr->GetIntDefault("AiPlayerbot.RandomBotAccountSlackPct", 0);
     maxAddedBotsPerClass = sConfigMgr->GetIntDefault("AiPlayerbot.MaxAddedBotsPerClass", 50);
     maxAddedBots = sConfigMgr->GetIntDefault("AiPlayerbot.MaxAddedBots", 200);
-    minRandomBots = sConfigMgr->GetIntDefault("AiPlayerbot.MinRandomBots", 50);
-    maxRandomBots = sConfigMgr->GetIntDefault("AiPlayerbot.MaxRandomBots", 200);
+    minRandomBots = sConfigMgr->GetIntDefault("AiPlayerbot.MinRandomBots", 35);
+    maxRandomBots = sConfigMgr->GetIntDefault("AiPlayerbot.MaxRandomBots", 57);
     // issue #136: AC defaults (PlayerbotAIConfig.cpp:628/630/698 on the reference).
     disableRandomLevels = sConfigMgr->GetBoolDefault("AiPlayerbot.DisableRandomLevels", false);
     randombotStartingLevel = sConfigMgr->GetIntDefault("AiPlayerbot.RandombotStartingLevel", 1);

@@ -7,7 +7,7 @@
 
 SET @ENTRY := 900001;
 SET @GUID  := 900001;
-SET @MODEL := 49; -- human male display; change to any valid CreatureDisplayInfo id
+SET @MODEL := 24969; -- Hemet Nesingwary (Pandaria), a valid 5.4.8 display
 
 -- Create/update the vendor template (minimal columns; the rest use table defaults).
 INSERT INTO `creature_template`

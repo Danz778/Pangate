@@ -448,13 +448,19 @@ void AccountMgr::LoadRBAC()
         if (permissionId != newId)
         {
             permissionId = newId;
-            permission = _permissions[newId];
+            rbac::RBACPermissionsContainer::const_iterator it = _permissions.find(newId);
+            permission = (it != _permissions.end()) ? it->second : nullptr;
         }
 
         uint32 linkedPermissionId = field[1].GetUInt32();
         if (linkedPermissionId == permissionId)
         {
             TC_LOG_ERROR("sql.sql", "RBAC Permission %u has itself as linked permission. Ignored", permissionId);
+            continue;
+        }
+        if (!permission)
+        {
+            TC_LOG_ERROR("sql.sql", "RBAC Permission %u is linked to %u but does not exist in `rbac_permissions`. Link ignored", permissionId, linkedPermissionId);
             continue;
         }
         permission->AddLinkedPermission(linkedPermissionId);

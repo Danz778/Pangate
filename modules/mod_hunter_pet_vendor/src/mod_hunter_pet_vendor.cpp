@@ -128,11 +128,29 @@ static std::vector<HunterPetForSale> const& GetHunterPetsForSale()
     return pets;
 }
 
+// Sizes the active pet slots from the Call Pet spells, then falls back to the
+// first empty active slot when the spellbook is missing them.
+static int8 FindFreePetSlot(Player* player)
+{
+    // GetSlotForNewPet() sizes the active slots from the Call Pet spells
+    // (883, 83242-83245). Custom realms do not always teach those spells, so
+    // it returns -1 even when every slot is empty and the purchase was refused.
+    int8 slot = player->GetSlotForNewPet();
+    if (slot != -1)
+        return slot;
+
+    for (int8 i = PET_SLOT_ACTIVE_FIRST; i <= PET_SLOT_ACTIVE_LAST; ++i)
+        if (!player->GetPetIdBySlot(uint8(i)))
+            return i;
+
+    return -1;
+}
+
 // Creates a real, persistent hunter pet in a free active slot.
 // Mirrors Spell::EffectTameCreature (SpellEffects.cpp) and BotFactory's taming flow.
 static Pet* CreateHunterPet(Player* player, uint32 creatureEntry)
 {
-    int8 newPetSlot = player->GetSlotForNewPet();
+    int8 newPetSlot = FindFreePetSlot(player);
     if (newPetSlot == -1)
         return nullptr;
 
@@ -284,7 +302,7 @@ public:
             }
 
             // Make sure there is a free active pet slot before taking payment
-            if (player->GetSlotForNewPet() == -1)
+            if (FindFreePetSlot(player) == -1)
             {
                 ChatHandler(player->GetSession()).SendSysMessage("You have no free stable slot for another pet.");
                 CloseGossipMenuFor(player);
@@ -328,7 +346,7 @@ public:
         }
 
         // Make sure there is a free active pet slot before taking payment
-        if (player->GetSlotForNewPet() == -1)
+        if (FindFreePetSlot(player) == -1)
         {
             ChatHandler(player->GetSession()).SendSysMessage("You have no free stable slot for another pet.");
             CloseGossipMenuFor(player);

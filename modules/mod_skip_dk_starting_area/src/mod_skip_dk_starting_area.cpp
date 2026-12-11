@@ -60,7 +60,7 @@ namespace
         bool resetMoney = true;
         bool optionalGossip = false;
         uint8 level = 58;
-        uint32 money = 2000;
+        uint32 money = 1000000; // 100 gold, same as StartPlayerMoney
         uint32 weaponEnchantment = 3369; // Rune of Cinderglacier
     };
 
@@ -267,7 +267,7 @@ public:
             level = 100;
         g_config.level = uint8(level);
 
-        int money = sConfigMgr->GetIntDefault("Skip.Deathknight.Start.Money", 2000);
+        int money = sConfigMgr->GetIntDefault("Skip.Deathknight.Start.Money", 1000000);
         g_config.money = money < 0 ? 0 : uint32(money);
 
         int enchantId = sConfigMgr->GetIntDefault("Skip.Deathknight.Start.WeaponEnchantment", 3369);

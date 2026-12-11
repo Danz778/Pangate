@@ -108,6 +108,11 @@ public:
                     break;
                 case 2:
                    // Close these two doors on Blackhand Incarcerators aggro
+                   // ubrs-emberseer 3: only once the altar has started the event. Reset() reopens them only from
+                   // IN_PROGRESS, so a pull before the event shut the doors until the boss died - with a player outside, who
+                   // then lacks the altar aura the player check wants, that was for good (dev 19-11).
+                   if (instance->GetBossState(DATA_PYROGAURD_EMBERSEER) != IN_PROGRESS)
+                       break;
                    if (GameObject* door1 = me->GetMap()->GetGameObject(instance->GetGuidData(GO_EMBERSEER_IN)))
                        if (door1->GetGoState() == GO_STATE_ACTIVE)
                            door1->SetGoState(GO_STATE_READY);
@@ -125,6 +130,11 @@ public:
 
         void JustEngagedWith(Unit* /*who*/) override
         {
+            // ubrs-emberseer 1: still caged (the altar event has not freed him): no combat. The core pulls him into
+            // combat and strips IMMUNE_TO_PC (Unit::SetInCombatState) while NOT_SELECTABLE stays - an untargetable boss that
+            // pyroblasted bot parties to death (1341 deaths, 77 stalled runs in three days). UpdateAI drops the combat again.
+            if (me->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))
+                return;
             // ### TODO Check combat timing ###
             events.ScheduleEvent(EVENT_FIRENOVA,    6000);
             events.ScheduleEvent(EVENT_FLAMEBUFFET, 3000);
@@ -208,6 +218,19 @@ public:
 
         void UpdateAI(uint32 diff) override
         {
+            // ubrs-emberseer 2: a caged Emberseer fights nobody. Whatever put him in combat (Fire Shield ticks, the
+            // incarcerators' threat) is undone here and the immunity the core removed on combat entry is restored, so the
+            // out-of-combat event path below (respawn, fire shield, player check, growing) keeps running until he is freed.
+            if (me->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))
+            {
+                if (!me->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC))
+                    me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC);
+                if (me->IsInCombat())
+                {
+                    me->CombatStop(true);
+                    me->GetThreatManager().ClearAllThreat();
+                }
+            }
             if (!UpdateVictim())
             {
                 events.Update(diff);
@@ -259,13 +282,19 @@ public:
                             break;
                         case EVENT_PLAYER_CHECK:
                         {
-                            // Check to see if all players in instance have aura SPELL_EMBERSEER_START before starting event
-                            bool _hasAura = true;
+                            // ubrs-emberseer 4: one player's altar click is enough. Since patch 3.0.8 the Blackrock Altar no
+                            // longer needs several players (Wowpedia/Warcraft Wiki: Pyroguard Emberseer, 3.0.8 note), and the altar puts
+                            // the visual aura only on the player who clicks it. The old check wanted the aura on EVERY player in the
+                            // map, bots included; bots never click the altar, so the event never started and door 175153 stayed shut.
+                            bool _hasAura = false;
                             Map::PlayerList const &players = me->GetMap()->GetPlayers();
                             for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
-                                if (Player* player = itr->GetSource()->ToPlayer())
-                                    if (!player->HasAura(SPELL_EMBERSEER_OBJECT_VISUAL))
-                                        _hasAura = false;
+                                if (Player* player = itr->GetSource())
+                                    if (player->HasAura(SPELL_EMBERSEER_OBJECT_VISUAL))
+                                    {
+                                        _hasAura = true;
+                                        break;
+                                    }
 
                             if (_hasAura)
                             {

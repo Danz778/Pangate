@@ -27,6 +27,7 @@
 #include "World.h"
 #include "WorldSession.h"
 #include "CryptoHash.h"
+#include "SRP6.h"
 
 AccountMgr::AccountMgr() { }
 
@@ -55,9 +56,15 @@ AccountOpResult AccountMgr::CreateAccount(std::string username, std::string pass
 
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_ACCOUNT);
 
+    // Store a proper SRP6 salt and verifier calculated from the plaintext password.
+    // The sha_pass_hash is kept for the legacy website/CMS and the auth fallback.
+    auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData(username, password);
+
     stmt->setString(0, username);
     stmt->setString(1, CalculateShaPassHash(username, password));
     stmt->setString(2, email);
+    stmt->setString(3, ByteArrayToHexStr(salt, true));
+    stmt->setString(4, ByteArrayToHexStr(verifier, true));
 
     LoginDatabase.DirectExecute(stmt); // Enforce saving, otherwise AddGroup can fail
 
@@ -159,9 +166,13 @@ AccountOpResult AccountMgr::ChangeUsername(uint32 accountId, std::string newUser
 
     stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_USERNAME);
 
-    stmt->setString(0, newUsername);
-    stmt->setString(1, CalculateShaPassHash(newUsername, newPassword));
-    stmt->setUInt32(2, accountId);
+    auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData(newUsername, newPassword);
+
+    stmt->setString(0, ByteArrayToHexStr(verifier, true));
+    stmt->setString(1, ByteArrayToHexStr(salt, true));
+    stmt->setString(2, newUsername);
+    stmt->setString(3, CalculateShaPassHash(newUsername, newPassword));
+    stmt->setUInt32(4, accountId);
 
     LoginDatabase.Execute(stmt);
 
@@ -183,16 +194,14 @@ AccountOpResult AccountMgr::ChangePassword(uint32 accountId, std::string newPass
 
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_PASSWORD);
 
-    stmt->setString(0, CalculateShaPassHash(username, newPassword));
-    stmt->setUInt32(1, accountId);
+    // Regenerate the SRP6 salt and verifier from the new plaintext password, so the
+    // account no longer depends on the sha_pass_hash fallback in AuthSession.
+    auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData(username, newPassword);
 
-    LoginDatabase.Execute(stmt);
-
-    stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_VS);
-
-    stmt->setString(0, "");
-    stmt->setString(1, "");
-    stmt->setString(2, username);
+    stmt->setString(0, ByteArrayToHexStr(verifier, true));
+    stmt->setString(1, ByteArrayToHexStr(salt, true));
+    stmt->setString(2, CalculateShaPassHash(username, newPassword));
+    stmt->setUInt32(3, accountId);
 
     LoginDatabase.Execute(stmt);
 
@@ -554,8 +563,13 @@ AccountOpResult Battlenet::AccountMgr::CreateBattlenetAccount(std::string email,
         return AccountOpResult::AOR_NAME_ALREADY_EXIST;
 
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_ACCOUNT);
+
+    auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData(email, password);
+
     stmt->setString(0, email);
     stmt->setString(1, CalculateShaPassHash(email, password));
+    stmt->setString(2, ByteArrayToHexStr(salt, true));
+    stmt->setString(3, ByteArrayToHexStr(verifier, true));
     LoginDatabase.DirectExecute(stmt);
 
     uint32 newAccountId = GetId(email);
@@ -579,8 +593,13 @@ AccountOpResult Battlenet::AccountMgr::ChangePassword(uint32 accountId, std::str
         return AccountOpResult::AOR_PASS_TOO_LONG;
 
     LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BNET_PASSWORD);
-    stmt->setString(0, CalculateShaPassHash(username, newPassword));
-    stmt->setUInt32(1, accountId);
+
+    auto [salt, verifier] = Trinity::Crypto::SRP6::MakeRegistrationData(username, newPassword);
+
+    stmt->setString(0, ByteArrayToHexStr(verifier, true));
+    stmt->setString(1, ByteArrayToHexStr(salt, true));
+    stmt->setString(2, CalculateShaPassHash(username, newPassword));
+    stmt->setUInt32(3, accountId);
     LoginDatabase.Execute(stmt);
 
     return AccountOpResult::AOR_OK;
